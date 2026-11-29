@@ -191,19 +191,27 @@ def cbc_decrypt(key: bytes, ciphertext: bytes, iv: bytes = ZERO_IV,
 #   C_i = P_i (+) E_K(C_{i-1})      P_i = C_i (+) E_K(C_{i-1})      C_0 = IV
 #   Note: decryption also uses AES *encryption*.
 # --------------------------------------------------------------------------
+def _cfb(key: bytes, data: bytes, iv: bytes, decrypting: bool) -> List[BlockStep]:
+    """Process full blocks; in both directions the feedback is ciphertext."""
+    aes = AES(key)
+    steps, prev = [], iv
+    for i, blk in enumerate(split_blocks(data), start=1):
+        o = aes.encrypt_block(prev)
+        out = xor_bytes(blk, o)
+        note = "P_i = C_i ⊕ E_K(C_{i-1})" if decrypting \
+            else "C_i = P_i ⊕ E_K(C_{i-1})"
+        steps.append(BlockStep(i, blk, prev, o, out, xor_with=o, note=note))
+        # Encryption produces ciphertext; decryption receives it as input.
+        prev = blk if decrypting else out
+    return steps
+
+
 def cfb_encrypt(key: bytes, plaintext: bytes, iv: bytes = ZERO_IV) -> ModeResult:
     _check_key(key)
     _check_iv(iv)
-    aes = AES(key)
     padded = pad(plaintext)
-    steps, out, prev = [], b"", iv
-    for i, p in enumerate(split_blocks(padded), start=1):
-        o = aes.encrypt_block(prev)
-        c = xor_bytes(p, o)
-        steps.append(BlockStep(i, p, prev, o, c, xor_with=o,
-                               note="C_i = P_i ⊕ E_K(C_{i-1})"))
-        out += c
-        prev = c
+    steps = _cfb(key, padded, iv, decrypting=False)
+    out = b"".join(s.block_out for s in steps)
     return ModeResult("CFB", "encrypt", out, padded, steps, iv=iv)
 
 
@@ -212,15 +220,8 @@ def cfb_decrypt(key: bytes, ciphertext: bytes, iv: bytes = ZERO_IV,
     _check_key(key)
     _check_iv(iv)
     _check_ciphertext(ciphertext)
-    aes = AES(key)
-    steps, padded, prev = [], b"", iv
-    for i, c in enumerate(split_blocks(ciphertext), start=1):
-        o = aes.encrypt_block(prev)
-        p = xor_bytes(c, o)
-        steps.append(BlockStep(i, c, prev, o, p, xor_with=o,
-                               note="P_i = C_i ⊕ E_K(C_{i-1})"))
-        padded += p
-        prev = c
+    steps = _cfb(key, ciphertext, iv, decrypting=True)
+    padded = b"".join(s.block_out for s in steps)
     return ModeResult("CFB", "decrypt", _finish(padded, strip_padding), padded, steps, iv=iv)
 
 
@@ -230,6 +231,7 @@ def cfb_decrypt(key: bytes, ciphertext: bytes, iv: bytes = ZERO_IV,
 #   The keystream O_i does not depend on the message.
 # --------------------------------------------------------------------------
 def _ofb(key: bytes, data: bytes, iv: bytes, decrypting: bool) -> List[BlockStep]:
+    """Process full blocks using AES output as feedback, regardless of direction."""
     aes = AES(key)
     steps, prev = [], iv
     for i, blk in enumerate(split_blocks(data), start=1):
@@ -238,6 +240,7 @@ def _ofb(key: bytes, data: bytes, iv: bytes, decrypting: bool) -> List[BlockStep
         note = "P_i = C_i ⊕ O_i,  O_i = E_K(O_{i-1})" if decrypting \
             else "C_i = P_i ⊕ O_i,  O_i = E_K(O_{i-1})"
         steps.append(BlockStep(i, blk, prev, o, out, xor_with=o, note=note))
+        # Unlike CFB, neither the plaintext nor ciphertext is fed back.
         prev = o
     return steps
 

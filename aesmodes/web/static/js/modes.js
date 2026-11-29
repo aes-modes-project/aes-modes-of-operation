@@ -23,7 +23,7 @@ App.pages.modes = (() => {
       name: "Cipher Feedback", tag: "encrypt the previous ciphertext",
       what: "AES encrypts the <b>previous ciphertext block</b> (the zero IV for the first block), and the result is XORed with the plaintext. This turns the block cipher into a <b>self-synchronising stream cipher</b>. Here the full-block variant (CFB-128) is used.",
       enc: "C_i = P_i \\oplus E_K(C_{i-1}),\\quad C_0 = IV", dec: "P_i = C_i \\oplus E_K(C_{i-1})",
-      why: "Notice that <b>decryption also uses AES encryption</b>: the receiver recomputes the same E<sub>K</sub>(C<sub>i−1</sub>). The inverse cipher is never needed.",
+      why: "Notice that <b>decryption also uses AES encryption</b>: the receiver recomputes the same E<sub>K</sub>(C<sub>i−1</sub>). The inverse cipher is never needed. With the assignment's fixed zero IV, the same key repeats the first keystream block across messages; this is for learning only.",
       props: [["Needs AES decryption", false], ["Parallel encryption", false], ["Parallel decryption", true], ["Hides patterns", true]],
       err: "flips the same bit, then garbles the next block",
     },
@@ -285,12 +285,18 @@ App.pages.modes = (() => {
       ["out of AES", s.aesOutput],
       s.xorWith && mode !== "ECB" ? ["XORed with", s.xorWith] : null,
       [dec ? "output (plaintext)" : "output (ciphertext)", s.blockOut],
+      mode === "CFB" ? ["feedback to next block (ciphertext)", dec ? s.blockIn : s.blockOut] : null,
+      mode === "OFB" ? ["feedback to next block (AES output)", s.aesOutput] : null,
     ].filter(Boolean);
     const canOpen = !(mode === "ECB" && dec) && !(mode === "CBC" && dec);
     d.append(
       el("h3", { html: `Block ${i}` }),
       el("div", { style: { overflowX: "auto" } }, tex(f, true)),
       el("table", {}, rows.map(([k, v]) => el("tr", {}, el("td", {}, k), el("td", {}, el("code", {}, groupHex(v)))))),
+      mode === "CFB" ? el("p", { class: "muted" }, dec
+        ? "CFB decryption feeds back the ciphertext input, not the recovered plaintext."
+        : "CFB encryption feeds back the ciphertext output, not the AES output.") : null,
+      mode === "OFB" ? el("p", { class: "muted" }, "OFB feeds back the AES output in both directions. XOR does not change the feedback.") : null,
       canOpen ? el("p", { style: { marginTop: "10px" } }, el("button", { class: "btn small", onclick: () => App.pages.aes.load(App.state.key, s.aesInput) },
         `Open block ${i}'s AES encryption step by step →`)) : el("p", { class: "muted", style: { marginTop: "8px" } },
         "This mode uses AES decryption (the inverse cipher) here. The step-by-step page shows encryption."));
