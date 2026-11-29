@@ -1010,3 +1010,10 @@ body[data-group="welcome"] .backrow { display: none; }
 }
 .formula, .detail-box { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
 html, body { overflow-x: clip; }
+
+/* the cover page needs no Python: let it load quietly in the background there */
+body[data-group="welcome"] #py-loading { display: none !important; }
+/* medium screens: short top-bar labels, never wrapped */
+.primary-nav a { white-space: nowrap; }
+@media (max-width: 1260px) { .primary-nav .nl { display: none; } .primary-nav .ns { display: inline; } }
+.brand-text b, .brand-text small { white-space: nowrap; }
