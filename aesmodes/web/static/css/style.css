@@ -929,3 +929,13 @@ button .ic, a .ic, span > .ic { margin-right: 6px; }
 .error-text { color: var(--mix); }
 .mono-wrap { font-family: var(--mono); word-break: break-all; font-size: 12.5px; }
 .nowrap { white-space: nowrap; }
+
+/* phones: logo and buttons on one row, the three main sections in a full-width row below */
+@media (max-width: 600px) {
+  .topbar { padding: 8px 14px; gap: 8px 10px; }
+  .top-actions { order: 2; margin-left: auto; }
+  .primary-nav { order: 3; width: 100%; margin-left: 0; gap: 4px; }
+  .primary-nav a { flex: 1 1 0; justify-content: center; padding: 8px 6px; font-size: 14px; white-space: nowrap; }
+  .primary-nav a .ic { width: 15px; height: 15px; }
+}
+@media (max-width: 360px) { .primary-nav a .ic { display: none; } }

@@ -2,7 +2,7 @@
 aes_core.py - the AES block cipher (FIPS-197), implemented from scratch,
 for all three key sizes: AES-128, AES-192 and AES-256.
 
-EECE 455/632 - Project 8: AES in 5 modes of operation.
+AES in five modes of operation.
 
 This module encrypts / decrypts exactly ONE 16-byte block. The block size is
 always 128 bits; only the key length (and therefore the number of rounds and

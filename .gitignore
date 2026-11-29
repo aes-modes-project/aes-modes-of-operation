@@ -25,5 +25,3 @@ htmlcov/
 # Web version build output (tools/build_site.py)
 _site/
 
-# files Claude sends to the chat (previews, not part of the project)
-Claude outputs/

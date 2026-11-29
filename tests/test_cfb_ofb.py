@@ -1,4 +1,4 @@
-"""Focused verification of CFB-128 and OFB for Project 8."""
+"""Focused verification of CFB-128 and OFB."""
 import shutil
 import subprocess
 

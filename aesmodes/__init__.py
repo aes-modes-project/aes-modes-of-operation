@@ -2,7 +2,7 @@
 aesmodes - AES (128/192/256-bit keys) and its five modes of operation
 (ECB, CBC, CFB, OFB, CTR).
 
-EECE 455/632 Cryptography and Network Security - Project 8.
+Educational AES with five modes of operation.
 
 Quick start:
 

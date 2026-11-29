@@ -1,10 +1,19 @@
 [project]
 name = "aesmodes"
 version = "0.15.0"
-description = "Educational AES (128/192/256-bit) implementation with ECB, CBC, CFB, OFB and CTR modes (EECE 455/632 Project 8)"
+description = "Educational AES (128/192/256-bit) implementation with ECB, CBC, CFB, OFB and CTR modes"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
+authors = [
+  { name = "Nour Alkhatib" }, { name = "Christy Khaddaa" },
+  { name = "Carla Doumit" }, { name = "Andrew Sleiman" },
+]
+keywords = ["aes", "cryptography", "block cipher", "modes of operation", "education"]
+
+[project.urls]
+Website = "https://aes-modes-project.github.io/aes-modes-of-operation/"
+Source = "https://github.com/aes-modes-project/aes-modes-of-operation"
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
