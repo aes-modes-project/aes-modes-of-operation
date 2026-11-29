@@ -37,7 +37,7 @@ async function startPyodide() {
   const step = (t) => { const s = document.getElementById("py-loading-step"); if (s) s.textContent = t; };
   if (overlay) overlay.hidden = false;
   try {
-    step("Downloading the Python runtime…");
+    step("Downloading the engine…");
     await new Promise((ok, fail) => {
       const s = document.createElement("script");
       s.src = PYODIDE_BASE + "pyodide.js"; s.onload = ok;
@@ -45,7 +45,7 @@ async function startPyodide() {
       document.head.append(s);
     });
     const py = await loadPyodide({ indexURL: PYODIDE_BASE });
-    step("Loading the project's Python files…");
+    step("Almost ready…");
     py.FS.mkdirTree("/home/pyodide/aesmodes");
     const list = await fetch("py/aesmodes/files.json", { cache: "no-cache" });   // written by tools/build_site.py
     if (!list.ok) throw new Error("Could not load the list of Python files.");
