@@ -116,3 +116,15 @@ def test_picture_experiment_matches_the_teaching_code(mode):
     from aesmodes.explain import encrypt_image
     key, pixels = bytes.fromhex(KEY), os.urandom(3000)
     assert encrypt_image(mode, key, pixels, "1") == encrypt(mode, key, pixels, counter="1").output[:3000]
+
+
+def test_cover_page_navigation_and_media_kinds():
+    html = (Path(__file__).resolve().parents[1] / "aesmodes/web/static/index.html").read_text(encoding="utf-8")
+    js = (Path(__file__).resolve().parents[1] / "aesmodes/web/static/js/main.js").read_text(encoding="utf-8")
+    assert 'id="page-welcome"' in html and 'id="cover-bg"' in html          # cover page with the animated background
+    assert 'class="brand" href="#welcome"' in html                         # the logo goes home
+    for kind in ("text", "file", "image", "video"):                        # what can be encrypted
+        assert f'data-v="{kind}"' in html
+    assert 'id="install-btn"' in html and "Get the app" in html            # app button in the top bar
+    assert "Start learning" not in html and "pagers()" not in js           # no extra buttons
+    assert 'current === "welcome" || current === "home"' in js             # Back hidden on the cover and Learn AES

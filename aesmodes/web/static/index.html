@@ -59,6 +59,8 @@
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
   <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4.5 4"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10.5 5-3v9l-5-3z"/></symbol>
   <symbol id="i-message" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H9l-5 4z"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 6 3.5-6 3.5z"/></symbol>
   <symbol id="i-cap" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3.5 2.5 8.5 2.5 12 0v-5"/><path d="M22 9v5"/></symbol>
@@ -94,18 +96,18 @@
 </div>
 
 <header class="topbar">
-  <a class="brand" href="#tool" aria-label="AES Modes of Operation, home">
+  <a class="brand" href="#welcome" aria-label="AES Modes of Operation, home">
     <img class="brand-logo" src="static/icons/logo.svg" alt="" width="44" height="44">
     <span class="brand-text"><b>AES Modes of Operation</b><small>Encrypt · Decrypt · Learn</small></span>
   </a>
   <nav class="primary-nav" aria-label="Main">
-    <a href="#home" data-group="learn"><svg class="ic"><use href="#i-book"/></svg>Learn AES</a>
+    <a href="#home" data-group="learn"><svg class="ic"><use href="#i-book"/></svg><span class="nl">Learn AES</span><span class="ns">Learn</span></a>
     <a href="#tool" data-group="use"><svg class="ic"><use href="#i-lock"/></svg><span class="nl">Encrypt &amp; Decrypt</span><span class="ns">Encrypt</span></a>
     <a href="#news" data-group="news"><svg class="ic"><use href="#i-news"/></svg>News</a>
     <a href="#resources" data-group="resources"><svg class="ic"><use href="#i-play"/></svg><span class="nl">Videos &amp; courses</span><span class="ns">Videos</span></a>
+    <a href="#install" id="install-btn" class="nav-app" title="Install this website as an app on your phone or computer"><svg class="ic"><use href="#i-install"/></svg><span class="nl">Get the app</span><span class="ns">App</span></a>
   </nav>
   <div class="top-actions">
-    <button class="icon-btn" id="install-btn" type="button" hidden title="Install as an app on this device"><svg class="ic"><use href="#i-install"/></svg><span>Install app</span></button>
     <button class="icon-btn round" id="theme-btn" type="button" title="Switch light / dark" aria-label="Switch light / dark"><svg class="ic"><use href="#i-moon"/></svg></button>
   </div>
 </header>
@@ -120,6 +122,36 @@
 </nav>
 
 <main>
+<!-- =============================================================== COVER -->
+<section class="page" id="page-welcome">
+  <div class="cover">
+    <canvas class="cover-bg" id="cover-bg" aria-hidden="true"></canvas>
+    <div class="cover-in">
+      <span class="cover-kicker">AES · 128 / 192 / 256-bit · 5 modes of operation</span>
+      <h1 class="cover-title">Encrypt anything.<br><span>Understand how.</span></h1>
+      <p class="cover-lead">Messages, files, images and videos, encrypted with AES in your browser. Then open the box and watch every round.</p>
+      <div class="cover-term" aria-label="An AES example">
+        <div class="ct-row"><span class="ct-k">key</span><code id="cv-key">2b7e1516 28aed2a6 abf71588 09cf4f3c</code></div>
+        <div class="ct-row"><span class="ct-k">plaintext</span><code id="cv-pt">Meet me at 5pm!!</code></div>
+        <div class="ct-row"><span class="ct-k">AES-128</span><code id="cv-ct" class="ct-out">70441ff2fd745f547f5b88525a592645</code><span class="ct-cursor"></span></div>
+      </div>
+      <div class="cover-cta">
+        <a class="btn primary big" href="#tool"><svg class="ic"><use href="#i-lock"/></svg>Encrypt &amp; Decrypt</a>
+        <a class="btn big ghost" href="#home"><svg class="ic"><use href="#i-book"/></svg>Learn AES</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="cover-feats">
+    <a class="cf" href="#tool"><span class="cf-ic"><svg class="ic"><use href="#i-image"/></svg></span><b>Messages, files, images, videos</b><span>Encrypt and decrypt them in five modes, nothing leaves your device.</span></a>
+    <a class="cf" href="#aes"><span class="cf-ic"><svg class="ic"><use href="#i-layers"/></svg></span><b>Inside AES, step by step</b><span>Your own key and text through every round, encrypting or decrypting.</span></a>
+    <a class="cf" href="#lab"><span class="cf-ic"><svg class="ic"><use href="#i-flask"/></svg></span><b>Experiments</b><span>The ECB picture, error propagation and the birthday attack simulator.</span></a>
+    <a class="cf" href="#quiz"><span class="cf-ic"><svg class="ic"><use href="#i-check"/></svg></span><b>Quiz and assistant</b><span>New questions every time, and answers to your questions.</span></a>
+    <a class="cf" href="#news"><span class="cf-ic"><svg class="ic"><use href="#i-news"/></svg></span><b>AES news</b><span>Fresh research and headlines, every day.</span></a>
+    <a class="cf" href="#install"><span class="cf-ic"><svg class="ic"><use href="#i-install"/></svg></span><b>Get the app</b><span>Install it on your phone or computer; it works offline.</span></a>
+  </div>
+</section>
+
 <div class="backrow"><button class="back-btn" id="back-btn" type="button" hidden><svg class="ic"><use href="#i-back"/></svg>Back</button></div>
 
 <!-- =============================================================== TOOL (Use AES) -->
@@ -178,7 +210,7 @@
 
     <div class="tool-io">
       <div class="seg t-kind" id="t-kind" role="tablist" aria-label="What to encrypt">
-        <button data-v="text" class="on" type="button"><svg class="ic"><use href="#i-message"/></svg>Message</button><button data-v="file" type="button"><svg class="ic"><use href="#i-file"/></svg>File</button>
+        <button data-v="text" class="on" type="button"><svg class="ic"><use href="#i-message"/></svg>Message</button><button data-v="file" type="button"><svg class="ic"><use href="#i-file"/></svg>File</button><button data-v="image" type="button"><svg class="ic"><use href="#i-image"/></svg>Image</button><button data-v="video" type="button"><svg class="ic"><use href="#i-video"/></svg>Video</button>
       </div>
 
       <div id="t-file-box" hidden>
@@ -188,6 +220,11 @@
           <span class="drop-main" id="t-file-label">Drop a file here, or <u>choose one</u></span>
           <span class="drop-sub" id="t-file-sub">Any file up to 25 MB: a photo, a PDF, a document…</span>
         </label>
+        <div class="media-view" id="t-media" hidden>
+          <figure id="t-media-orig" hidden><div class="mv-box" id="t-media-orig-box"></div><figcaption id="t-media-orig-cap">Original</figcaption></figure>
+          <figure id="t-media-enc" hidden><canvas id="t-media-noise" width="160" height="160"></canvas><figcaption>Encrypted bytes drawn as pixels: pure noise</figcaption></figure>
+          <figure id="t-media-dec" hidden><div class="mv-box" id="t-media-dec-box"></div><figcaption id="t-media-dec-cap">Decrypted</figcaption></figure>
+        </div>
       </div>
 
       <div id="t-msg-box">
@@ -261,7 +298,6 @@
   <div class="learn-hero">
     <h1>Learn AES</h1>
     <p class="lead">Watch AES encrypt a block step by step, then see how the five modes protect whole messages.</p>
-    <a class="btn primary big" href="#aes">Start learning →</a>
   </div>
 
   <div class="lesson-grid">

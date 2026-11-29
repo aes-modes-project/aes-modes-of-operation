@@ -9,21 +9,24 @@ and its five modes of operation work**, step by step, with your own key and text
 
 | **Learn AES** | **Encrypt & Decrypt** | **News** and **Videos & courses** |
 |---|---|---|
-| A numbered path: how AES works (with *your* key and plaintext, every step), key expansion, the five modes block by block, experiments, advantages and disadvantages of each mode, and a quiz with **new questions every time**. | Pick a mode, generate or paste a key, get the ciphertext. Messages **and files** (up to 25 MB), copy/paste buttons, Hex/Base64, *Decrypt this*, right-click to decrypt, Ctrl+Enter. | Recent AES research (IACR ePrint, arXiv) and headlines, refreshed every day; recommended videos, courses and reading. |
+| A numbered path: how AES works (with *your* key and plaintext, every step), key expansion, the five modes block by block, experiments, advantages and disadvantages of each mode, and a quiz with **new questions every time**. | Pick a mode, generate or paste a key, get the ciphertext. **Messages, files, images and videos** (up to 25 MB; images and videos are previewed and play back after decrypting), copy/paste buttons, Hex/Base64, *Decrypt this*, right-click to decrypt, Ctrl+Enter. | Recent AES research (IACR ePrint, arXiv) and headlines, refreshed every day; recommended videos, courses and reading. |
 
 Also on every page:
 
 - **AES Assistant**: ask a question in plain words and get the answer from the site's lessons, with a link to the page that explains it (runs in the browser, no AI service, no API key).
-- **Light and dark theme**, and **install as an app** on iPhone, Android or desktop (opens full screen, works offline).
+- **Light and dark theme**, and **Get the app** in the top bar: install it on iPhone, Android or desktop (opens full screen, works offline).
+- A **cover page** with a live AES animation (real ciphertexts), and a **Back** button on every inner page.
 
 Nothing to install: the website runs the project's own Python code directly in your browser.
 
 An educational implementation of **AES** (with **128-, 192- and 256-bit keys**) written from scratch in Python, together with its five
 classic **modes of operation**: ECB, CBC, CFB, OFB and Counter (CTR).
 
-| Learn AES | Encrypt & Decrypt |
+![The cover page](docs/images/cover.png)
+
+| Encrypt & Decrypt: messages, files, images, videos | Learn AES |
 |---|---|
-| ![Learn AES overview](docs/images/home.png) | ![Encrypt & Decrypt](docs/images/tool.png) |
+| ![Encrypting an image](docs/images/encrypt-image.png) | ![Learn AES overview](docs/images/home.png) |
 
 > **Educational use only.** This project follows the course specification (for example, an
 > all-zero IV), which is deliberately predictable so results can be checked by hand. Do not use it to

@@ -1,6 +1,6 @@
 [project]
 name = "aesmodes"
-version = "0.16.0"
+version = "0.17.0"
 description = "Educational AES (128/192/256-bit) implementation with ECB, CBC, CFB, OFB and CTR modes"
 readme = "README.md"
 requires-python = ">=3.10"

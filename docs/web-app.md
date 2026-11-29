@@ -3,7 +3,13 @@
 Online at **https://aes-modes-project.github.io/aes-modes-of-operation/** · Locally: `python -m aesmodes.web` ·
 Code: [`aesmodes/web/`](../aesmodes/web/) and [`aesmodes/api.py`](../aesmodes/api.py)
 
-The website has three parts in the top bar, plus two helpers on every page:
+The website opens on a **cover page** (an animated background of hex bytes and a live AES example with real
+ciphertexts) with two buttons, *Encrypt & Decrypt* and *Learn AES*. The top bar has the parts below; every inner
+page except Learn AES has a **Back** button (to the previous page, or the cover).
+
+![The cover page](images/cover.png)
+
+The parts, plus the helpers on every page:
 
 | Part | For | What it does |
 |---|---|---|
@@ -12,7 +18,8 @@ The website has three parts in the top bar, plus two helpers on every page:
 | **News** | everyone | recent AES research and headlines, refreshed every day |
 | **Videos & courses** | everyone | recommended videos, online courses and reading |
 | **AES Assistant** | everyone | the chat button: answers questions from the site's own lessons |
-| **Light / dark, install** | everyone | the moon button switches the theme; the site can be installed as an app on iPhone, Android and desktop |
+| **Get the app** | everyone | installs the site as an app on iPhone, Android and desktop (instructions or the browser's install prompt) |
+| **Light / dark** | everyone | the moon button switches the theme |
 
 **No cryptography is done in JavaScript.** Every number on screen comes from the project's Python code
 (`aes_core.py`, `fastaes.py`, the mode files, `explain.py`, `birthday.py`, `filecrypt.py`) through the
@@ -79,18 +86,20 @@ Stop it with **Ctrl+C**. The default port 8455 avoids port 5000, which macOS use
 
 ### Encrypt & Decrypt
 Pick a **mode** (with a one-line description and a link to its pros and cons), a **key** (AES-128, 192 or
-256; *Generate*, *Example key*, copy and paste buttons), and type a **message** or drop a **file**.
+256; *Generate*, *Example key*, copy and paste buttons), and type a **message** or drop a **file**, an
+**image** or a **video**. Images and videos are previewed, the encrypted bytes are drawn as pixels (noise),
+and after decrypting the image is shown and the video plays on the page.
 CBC, CFB and OFB use the all-zero IV of the specification; CTR has its own initial counter (random button).
 Helpers: Hex/Base64 output, *Auto copy & paste*, *Decrypt this* / *Swap*, *Copy all details*, download,
 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>, and a **right-click menu** on any selected text (*Decrypt this*,
 *Encrypt this*, *Explain step by step*). Files become `name.aesm` (see [encryptor.md](encryptor.md)).
 
-| Light | Dark |
-|---|---|
-| ![Encrypt & Decrypt](images/tool.png) | ![Encrypt & Decrypt, dark theme](images/tool-dark.png) |
+| Light | Dark | An image |
+|---|---|---|
+| ![Encrypt & Decrypt](images/tool.png) | ![Encrypt & Decrypt, dark theme](images/tool-dark.png) | ![Encrypting an image](images/encrypt-image.png) |
 
 ### 1 · How AES works
-Type **your own key and plaintext** (16 characters, as text or hex) and press **Encrypt**: the ciphertext
+Type **your own key** (or press **Generate** for a random one; every key field on the learning pages has it) **and plaintext** (16 characters, as text or hex) and press **Encrypt**: the ciphertext
 appears at once, with *Copy* and *Jump to the last step*. Then step through every state of the block
 (**41, 49 or 57** steps for AES-128/192/256) with the buttons, the timeline, the slider or the ← → keys;
 every step uses your own bytes and round keys. *Official example* loads the FIPS-197 one.

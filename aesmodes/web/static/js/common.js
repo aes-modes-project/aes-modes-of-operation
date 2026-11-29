@@ -220,7 +220,18 @@ function bindKeyInput(input, onChange) {
   const seg = el("div", { class: "seg small" },
     [128, 192, 256].map((b) => el("button", { "data-v": b, type: "button", title: `Use an example ${b}-bit key` }, `AES-${b}`)));
   const info = el("span", { class: "key-info" });
-  const meta = el("div", { class: "key-meta" }, seg, info);
+  const gen = el("button", { type: "button", class: "link-btn key-gen", title: "A new random key of the selected size",
+    html: `${icon("shuffle")}Generate` });
+  gen.addEventListener("click", (e) => {
+    e.preventDefault();
+    const bits = keyBits(App.state.key) || 128;
+    const b = new Uint8Array(bits / 8); crypto.getRandomValues(b);
+    App.setKey(Array.from(b, (x) => x.toString(16).padStart(2, "0")).join(""));
+    syncKeyInputs();
+    input.classList.add("flash"); setTimeout(() => input.classList.remove("flash"), 600);
+    onChange && onChange();
+  });
+  const meta = el("div", { class: "key-meta" }, seg, gen, info);
   input.after(meta);
   const entry = { input, seg, info, onChange };
   seg.addEventListener("click", (e) => {

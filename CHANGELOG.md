@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here, one entry per development step.
 
+## [0.17.0] – Cover page, images and videos
+### Added
+- **Cover page**: an animated background of hex bytes, a live AES-128 example that types a plaintext
+  and turns it into its real ciphertext, buttons to Encrypt & Decrypt and Learn AES, feature cards.
+- **Encrypt & Decrypt → Image / Video**: preview, the encrypted bytes drawn as pixels, and the
+  decrypted image shown / video played on the page (still `.aesm` files, up to 25 MB).
+- **Generate** (random key) on every key field of the learning pages.
+- **Get the app** in the top bar (install prompt, or step-by-step instructions per device).
+### Changed
+- Back button on every inner page (to the previous page, or the cover); not on the cover or Learn AES.
+- Removed the Previous / Next bar under the lessons and the "Start learning" button.
+
 ## [0.16.0] – Decrypt in How AES works
 ### Added
 - **How AES works → Decrypt**: the inverse cipher step by step (InvShiftRows, InvSubBytes with the

@@ -173,28 +173,85 @@ App.pages.tool = (() => {
   }
 
   /* ---------------------------------------------------------------- Message | File */
+  /* Message, or one of the file kinds: any File, an Image or a Video (all become .aesm files) */
+  const KIND = {
+    file: { accept: "", label: "Drop a file here, or <u>choose one</u>", sub: "Any file up to 25 MB: a PDF, a document, a zip…" },
+    image: { accept: "image/*", label: "Drop an <b>image</b> here, or <u>choose one</u>", sub: "A photo or picture (JPG, PNG, GIF, WebP…), up to 25 MB" },
+    video: { accept: "video/*", label: "Drop a <b>video</b> here, or <u>choose one</u>", sub: "A short video (MP4, WebM, MOV…), up to 25 MB. Large videos take a little while." },
+  };
+  const MIME = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", gif: "image/gif", webp: "image/webp", bmp: "image/bmp",
+    svg: "image/svg+xml", avif: "image/avif", heic: "image/heic", mp4: "video/mp4", m4v: "video/mp4", webm: "video/webm",
+    mov: "video/quicktime", ogv: "video/ogg", mkv: "video/x-matroska" };
+  const mimeOf = (name) => MIME[(name.split(".").pop() || "").toLowerCase()] || "";
+  const urls = [];
+  const blobURL = (blob) => { const u = URL.createObjectURL(blob); urls.push(u); return u; };
+  function mediaEl(url, type) {
+    if (type.startsWith("video/")) return el("video", { src: url, controls: true, playsinline: true, muted: true, preload: "metadata" });
+    return el("img", { src: url, alt: "" });
+  }
+  function clearMedia() {
+    $("#t-media").hidden = true;
+    ["orig", "enc", "dec"].forEach((k) => ($(`#t-media-${k}`).hidden = true));
+    $("#t-media-orig-box").innerHTML = ""; $("#t-media-dec-box").innerHTML = "";
+    while (urls.length) URL.revokeObjectURL(urls.pop());
+  }
+  function b64Bytes(b64) {
+    const bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+  /* the ciphertext bytes as RGB pixels: what an encrypted picture "looks like" */
+  function drawNoise(bytes) {
+    const c = $("#t-media-noise"), g = c.getContext("2d");
+    const body = bytes.subarray(Math.min(64, bytes.length));
+    const side = Math.max(8, Math.min(160, Math.floor(Math.sqrt(body.length / 3))));
+    c.width = side; c.height = side;
+    const img = g.createImageData(side, side);
+    for (let i = 0; i < side * side; i++) {
+      img.data[4 * i] = body[(3 * i) % body.length]; img.data[4 * i + 1] = body[(3 * i + 1) % body.length];
+      img.data[4 * i + 2] = body[(3 * i + 2) % body.length]; img.data[4 * i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+  }
+
   function setKind(v) {
     kind.set(v);
-    const file = v === "file";
+    const file = v !== "text";
     $("#t-msg-box").hidden = file;
     $("#t-file-box").hidden = !file;
     $("#t-explain").hidden = file;
     $("#page-tool").classList.toggle("file-mode", file);
+    F.file = null; $("#t-file").value = ""; $("#t-drop").classList.remove("has-file"); clearMedia();
     showError("t-error", null); hideOutput(); updateFileLabels();
   }
 
   function updateFileLabels() {
     const dec = op.get() === "decrypt";
-    $("#t-file").accept = dec ? ".aesm" : "";
+    const k = KIND[kind.get()] || KIND.file;
+    $("#t-file").accept = dec ? ".aesm" : k.accept;
     if (!F.file) {
-      $("#t-file-label").innerHTML = dec ? "Drop an <b>.aesm</b> file here, or <u>choose one</u>" : "Drop a file here, or <u>choose one</u>";
-      $("#t-file-sub").textContent = dec ? "A file encrypted on this page. Use the same key." : "Any file up to 25 MB: a photo, a PDF, a document…";
+      $("#t-file-label").innerHTML = dec ? "Drop an <b>.aesm</b> file here, or <u>choose one</u>" : k.label;
+      $("#t-file-sub").textContent = dec
+        ? (kind.get() === "file" ? "A file encrypted on this page. Use the same key." : `An encrypted ${kind.get()} (.aesm) from this page. Use the same key; it plays back here.`)
+        : k.sub;
     }
   }
 
   function chooseFile(file) {
     if (file.size > MAX_FILE) { showError("t-error", new Error(`This file is ${fmtBytes(file.size)}; files up to 25 MB are supported.`)); return; }
+    const dec = op.get() === "decrypt", kd = kind.get();
+    const type = file.type || mimeOf(file.name);
+    if (!dec && (kd === "image" || kd === "video") && !type.startsWith(kd + "/")) {
+      showError("t-error", new Error(`That is not ${kd === "image" ? "an image" : "a video"}. Choose ${kd === "image" ? "an image" : "a video"} file, or use File for anything else.`));
+      return;
+    }
     F.file = file;
+    clearMedia();
+    if (!dec && (type.startsWith("image/") || type.startsWith("video/"))) {
+      $("#t-media-orig-box").append(mediaEl(blobURL(file), type));
+      $("#t-media-orig-cap").textContent = `Original ${type.startsWith("video/") ? "video" : "image"}`;
+      $("#t-media-orig").hidden = false; $("#t-media").hidden = false;
+    }
     $("#t-file-label").innerHTML = `<b>${file.name.replace(/[<>&]/g, "")}</b>`;
     $("#t-file-sub").textContent = `${fmtBytes(file.size)} · click to choose another`;
     $("#t-drop").classList.add("has-file");
@@ -222,12 +279,29 @@ App.pages.tool = (() => {
       F.result = Object.assign(r, { operation: dec ? "decrypt" : "encrypt" });
       if (dec) { setMode(r.mode); if (r.counter) $("#t-ctr").value = r.counter; }
       showFileOut();
+      showMediaResult(r, dec);
     } catch (err) {
       showError("t-error", new Error(err.message + (dec ? " The key must be exactly the one used to encrypt the file." : "")));
       hideOutput();
     } finally {
       btn.disabled = false; btn.classList.remove("busy");
       $("#t-run").innerHTML = `${icon(dec ? "unlock" : "lock")}${dec ? "Decrypt" : "Encrypt"}`;
+    }
+  }
+
+  function showMediaResult(r, dec) {
+    if (dec) {
+      const type = mimeOf(r.name);
+      $("#t-media-enc").hidden = true;
+      if (type.startsWith("image/") || type.startsWith("video/")) {
+        $("#t-media-dec-box").innerHTML = "";
+        $("#t-media-dec-box").append(mediaEl(blobURL(new Blob([b64Bytes(r.data)], { type })), type));
+        $("#t-media-dec-cap").textContent = `Decrypted ${type.startsWith("video/") ? "video" : "image"}: ${r.name}`;
+        $("#t-media-dec").hidden = false; $("#t-media").hidden = false;
+      }
+    } else if (kind.get() !== "file" || mimeOf(r.name.replace(/\.aesm$/, ""))) {
+      drawNoise(b64Bytes(r.data));
+      $("#t-media-enc").hidden = false; $("#t-media").hidden = false;
     }
   }
 
@@ -246,8 +320,7 @@ App.pages.tool = (() => {
 
   function saveFile() {
     const r = F.result; if (!r) return;
-    const bin = atob(r.data), bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const bytes = b64Bytes(r.data);
     const url = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" }));
     const a = el("a", { href: url, download: r.name }); document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
@@ -265,7 +338,7 @@ App.pages.tool = (() => {
       : '<button data-v="text" class="on">Text</button><button data-v="hex">Hex</button>';
     $("#t-run").innerHTML = dec ? `${icon("unlock")}Decrypt` : `${icon("lock")}Encrypt`;
     if (dec) autoDetectCipher();
-    F.file = null; $("#t-file").value = ""; $("#t-drop").classList.remove("has-file"); updateFileLabels();
+    F.file = null; $("#t-file").value = ""; $("#t-drop").classList.remove("has-file"); clearMedia(); updateFileLabels();
     hideOutput(); updateInInfo();
   }
 
@@ -336,7 +409,7 @@ App.pages.tool = (() => {
     showError("t-error", null);
     const key = cleanHex($("#t-key").value);
     if (!keyBits(key)) { showError("t-error", new Error("Fix the key first: it needs 32, 48 or 64 hex digits. Or press “Generate”.")); $("#t-key").focus(); return; }
-    if (kind.get() === "file") { await runFile(key); return; }
+    if (kind.get() !== "text") { await runFile(key); return; }
     const data = $("#t-in").value;
     if (!data.trim()) { showError("t-error", new Error(op.get() === "encrypt" ? "Type a message to encrypt." : "Paste a ciphertext to decrypt.")); $("#t-in").focus(); return; }
     const counter = S.mode === "CTR" ? $("#t-ctr").value : null;
