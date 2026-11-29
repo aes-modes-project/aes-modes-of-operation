@@ -98,6 +98,7 @@ def test_build_site(tmp_path):
     assert (out / "static" / "manifest.webmanifest").exists()
     html = (out / "index.html").read_text()
     assert 'src="/static' not in html and 'href="/static' not in html   # relative paths only
+    assert 'static/css/style.css?v=' in html and 'static/js/main.js?v=' in html   # cache-busting tags
 
 
 def test_build_site_needs_pyodide(tmp_path):

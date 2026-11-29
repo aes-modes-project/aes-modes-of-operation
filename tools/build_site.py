@@ -24,7 +24,10 @@ with `npm pack pyodide@<version>`; pass the extracted "package" folder here.
 
 import argparse
 import json
+import os
+import re
 import shutil
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -45,7 +48,12 @@ def build(out: Path, pyodide: Path) -> None:
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(STATIC, out / "static")
-    shutil.copy(STATIC / "index.html", out / "index.html")
+    # Give every css/js link a version tag, so browsers never mix an old cached stylesheet
+    # with a new page after an update (GitHub Pages lets browsers cache files for 10 minutes).
+    stamp = (os.environ.get("GITHUB_SHA") or str(int(time.time())))[:10]
+    html = (STATIC / "index.html").read_text(encoding="utf-8")
+    html = re.sub(r'((?:src|href)="static/[^"?]+\.(?:css|js))"', rf'\1?v={stamp}"', html)
+    (out / "index.html").write_text(html, encoding="utf-8")
     (out / "static" / "index.html").unlink()
     shutil.copytree(ENCRYPTOR, out / "encryptor")     # old /encryptor/ link -> #tool
 
