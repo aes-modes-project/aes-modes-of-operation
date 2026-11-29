@@ -89,31 +89,37 @@ const Assistant = (() => {
     get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { /* no storage */ } },
   };
-  const AI = { state: "off", engine: null, model: null, pct: 0, history: [] };
+  const AI = { state: "off", engine: null, worker: null, model: null, pct: 0, text: "", started: 0, history: [] };
   const plain = (html) => String(html).replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();
 
   async function startAI(model) {
     if (AI.state === "loading" || (AI.state === "ready" && AI.model === model)) return;
     if (!("gpu" in navigator)) { AI.state = "unsupported"; renderStatus(); return; }
-    AI.state = "loading"; AI.model = model; AI.pct = 0; renderStatus();
+    AI.state = "loading"; AI.model = model; AI.pct = 0; AI.text = "Starting…"; AI.started = Date.now(); renderStatus();
+    const tick = setInterval(() => (AI.state === "loading" ? renderStatus() : clearInterval(tick)), 5000);
     try {
       const adapter = await navigator.gpu.requestAdapter();
       if (!adapter) throw new Error("no-gpu");
       const webllm = await import(WEBLLM);
+      if (AI.state !== "loading") return;                   // cancelled meanwhile
       const worker = new Worker(new URL("static/js/llm-worker.js", location.href), { type: "module" });
+      AI.worker = worker;
       AI.engine = await webllm.CreateWebWorkerMLCEngine(worker, model.id, {
         initProgressCallback: (r) => { AI.pct = Math.round((r.progress || 0) * 100); AI.text = r.text || ""; renderStatus(); },
       });
+      if (AI.state !== "loading") return;
       AI.state = "ready"; store.set("aes.ai", model.id); renderStatus();
       bubble("bot", el("p", { html: `<b>AI answers are on.</b> ${model.name} now runs on your device and writes answers from the lessons. Ask me anything.` }));
     } catch (err) {
       console.warn("AI answers:", err);
+      if (AI.state !== "loading") return;
       AI.state = err && err.message === "no-gpu" ? "unsupported" : "error"; AI.engine = null; renderStatus();
     }
   }
   function stopAI() {
     if (AI.engine && AI.engine.unload) AI.engine.unload().catch(() => {});
-    AI.engine = null; AI.state = "off"; AI.history = []; store.set("aes.ai", null); renderStatus();
+    if (AI.worker) AI.worker.terminate();
+    AI.engine = null; AI.worker = null; AI.state = "off"; AI.history = []; store.set("aes.ai", null); renderStatus();
   }
 
   /* the line under the header: off / loading 42% / on / not supported */
@@ -125,7 +131,13 @@ const Assistant = (() => {
     if (AI.state === "off") {
       bar.append(el("span", { html: `${icon("sparkle")}<b>AI answers</b> (beta): a small model on your device` }), btn("Turn on", showAISetup, "on"));
     } else if (AI.state === "loading") {
-      bar.append(el("span", {}, `Loading ${AI.model.name}… ${AI.pct}%`), el("div", { class: "as-prog" }, el("i", { style: `width:${AI.pct}%` })));
+      const secs = (Date.now() - AI.started) / 1000;
+      const slow = secs > 60 && AI.pct < 3;
+      bar.append(el("span", {}, `Loading ${AI.model.name}… ${AI.pct}%`), btn("Cancel", stopAI),
+        el("div", { class: "as-prog" }, el("i", { style: `width:${AI.pct}%` })),
+        el("small", { class: "as-ai-sub" }, slow
+          ? "The download is very slow on this connection (the model comes from Hugging Face). You can keep asking: answers come from the lessons meanwhile, or try later on a faster network."
+          : (AI.text || "").replace(/\s+/g, " ").slice(0, 110)));
     } else if (AI.state === "ready") {
       bar.append(el("span", { html: `${icon("sparkle")}<b>AI answers on</b> · ${AI.model.name}, on this device` }), btn("Turn off", stopAI));
     } else if (AI.state === "unsupported") {
