@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here, one entry per development step.
 
+## [0.18.0] – AI answers: a real RAG chatbot
+### Added
+- **AI answers** in the AES Assistant: Qwen3 (1.7B or 0.6B) runs in the browser with WebLLM and
+  WebGPU (in a Web Worker, `llm-worker.js`) and writes each answer from the 3 best passages found by
+  BM25, with links to the lessons it used and a short conversation memory. Opt-in, one-time download,
+  no server or API key; without WebGPU the assistant keeps answering from the lessons.
+
 ## [0.17.0] – Cover page, images and videos
 ### Added
 - **Cover page**: an animated background of hex bytes, a live AES-128 example that types a plaintext

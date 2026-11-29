@@ -13,7 +13,7 @@ and its five modes of operation work**, step by step, with your own key and text
 
 Also on every page:
 
-- **AES Assistant**: ask a question in plain words and get the answer from the site's lessons, with a link to the page that explains it (runs in the browser, no AI service, no API key).
+- **AES Assistant** (RAG): ask a question in plain words. It finds the right passages in the site's lessons (BM25) and, with **AI answers** turned on, **Qwen3** (a small open language model) writes the answer from them, running **on your device** with WebLLM + WebGPU: no server, no API key. Without WebGPU it shows the best passage.
 - **Light and dark theme**, and **Get the app** in the top bar: install it on iPhone, Android or desktop (opens full screen, works offline).
 - A **cover page** with a live AES animation (real ciphertexts), and a **Back** button on every inner page.
 
@@ -103,7 +103,8 @@ aes-modes-of-operation/
 │       ├── static/            # the web app: index.html, css/, js/, vendor/katex/
 │       │   └── js/            # guide.js (facts about each mode, used everywhere), tool.js,
 │       │                      # aes.js, keys.js, modes.js, lab.js, birthday.js, compare.js,
-│       │                      # quiz.js, assistant.js + kb.js, news.js, main.js, common.js
+│       │                      # quiz.js, assistant.js + kb.js + llm-worker.js (Qwen3), news.js,
+│       │                      # main.js, common.js
 │       ├── static/sw.js, static/manifest.webmanifest, static/icons/   # installable app
 │       └── encryptor/         # forwards the old Encryptor link to the main page
 ├── tests/                     # 470+ tests, run on every push and pull request

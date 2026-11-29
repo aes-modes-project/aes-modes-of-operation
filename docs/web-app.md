@@ -17,7 +17,7 @@ The parts, plus the helpers on every page:
 | **Encrypt & Decrypt** | everyone | encrypt or decrypt a message or a file with any mode and key size |
 | **News** | everyone | recent AES research and headlines, refreshed every day |
 | **Videos & courses** | everyone | recommended videos, online courses and reading |
-| **AES Assistant** | everyone | the chat button: answers questions from the site's own lessons |
+| **AES Assistant** | everyone | the chat button: a RAG chatbot; finds the lesson passages and, with AI answers on, Qwen3 writes the answer on your device |
 | **Get the app** | everyone | installs the site as an app on iPhone, Android and desktop (instructions or the browser's install prompt) |
 | **Light / dark** | everyone | the moon button switches the theme |
 
@@ -168,9 +168,19 @@ Recommended videos, online courses and reading (NIST standards, textbooks), next
 
 ### News and the AES Assistant
 **News** lists recent AES papers (IACR ePrint, arXiv) and headlines (Google News), collected by
-`tools/fetch_news.py` when the site is published and every day. The **AES Assistant** ranks short
-answers (`static/js/kb.js`, the mode facts and the quiz explanations) with BM25, the retrieval part of
-a RAG system, all in the browser: no AI service, no API key, works offline.
+`tools/fetch_news.py` when the site is published and every day.
+
+The **AES Assistant** is a RAG chatbot (retrieval-augmented generation) that runs entirely in the browser:
+
+1. **Retrieval** (`assistant.js`): about 76 passages (`static/js/kb.js`, the mode facts in `guide.js`, the quiz
+   explanations) are ranked with **BM25** against the question.
+2. **Generation** (optional, *AI answers*): **Qwen3** (1.7B, or 0.6B for older devices), an open language model,
+   runs on the visitor's device with [WebLLM](https://github.com/mlc-ai/web-llm) and WebGPU in a background
+   thread (`static/js/llm-worker.js`). It gets the 3 best passages as context, a system prompt that keeps it to the
+   lessons, and the last two exchanges, and streams its answer, followed by links to the lessons it used.
+3. **Fallback**: AI answers off, still loading, or no WebGPU (Safari, Firefox) → the best passage is shown as is.
+
+The model is a one-time download (about 1 GB or 400 MB) kept in the browser's cache; nothing typed leaves the device.
 
 | AES Assistant | News |
 |---|---|

@@ -963,8 +963,8 @@ body[data-group="welcome"] main { padding-top: 0; }
 .ct-k { width: 78px; flex-shrink: 0; color: #8790b8; font-family: var(--mono); font-size: 12.5px; }
 .cover-term code { font-family: var(--mono); color: #e9ecff; background: none; word-break: break-all; }
 .cover-term code.ct-out { color: #7fe0c8; }
-.ct-cursor { width: 8px; height: 16px; background: #7fe0c8; display: inline-block; animation: blink 1s steps(1) infinite; align-self: center; }
-@keyframes blink { 50% { opacity: 0; } }
+.ct-cursor { width: 8px; height: 16px; background: #7fe0c8; display: inline-block; animation: ctblink 1s steps(1) infinite; align-self: center; }
+@keyframes ctblink { 50% { opacity: 0; } }
 .cover-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .cover-cta .btn { display: inline-flex; align-items: center; gap: 8px; }
 .cover-cta .btn.primary { background: linear-gradient(90deg, #6c7ae0, #4fb8a3); border: 0; color: #fff; }
@@ -1017,3 +1017,24 @@ body[data-group="welcome"] #py-loading { display: none !important; }
 .primary-nav a { white-space: nowrap; }
 @media (max-width: 1260px) { .primary-nav .nl { display: none; } .primary-nav .ns { display: inline; } }
 .brand-text b, .brand-text small { white-space: nowrap; }
+
+/* ------------------------------------------------------------ v0.18 AI answers (Qwen3 in the browser) */
+.as-ai { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; font-size: 13px; color: var(--ink2);
+  border-bottom: 1px solid var(--rule); background: var(--sheet); }
+.as-ai > span { flex: 1; min-width: 0; display: block; line-height: 1.35; }
+.as-ai .ic { width: 15px; height: 15px; margin: 0 5px 0 0; color: var(--accent); vertical-align: -3px; }
+.as-ai-btn { font-family: var(--serif); font-size: 13px; padding: 4px 11px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--rule-strong); background: var(--sheet); color: var(--ink); }
+.as-ai-btn.on { border: 0; color: #fff; background: linear-gradient(135deg, var(--CBC), var(--OFB)); }
+.as-prog { flex-basis: 100%; height: 5px; border-radius: 3px; background: var(--soft2); overflow: hidden; }
+.as-prog i { display: block; height: 100%; background: linear-gradient(90deg, var(--CBC), var(--OFB)); transition: width .3s; }
+.as-models { display: grid; gap: 6px; margin-top: 4px; }
+.as-model { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; cursor: pointer;
+  font-family: var(--serif); padding: 8px 12px; border-radius: 12px; border: 1px solid var(--rule-strong); background: var(--sheet); color: var(--ink); }
+.as-model:hover { border-color: var(--accent); }
+.as-model span { font-size: 12.5px; color: var(--muted); }
+.as-msg.bot.ai { border-color: color-mix(in srgb, var(--accent) 45%, var(--rule)); }
+.as-ai-text { white-space: pre-wrap; }
+.as-srcchip { font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--rule-strong); text-decoration: none; color: var(--ink); }
+.as-srcchip:hover { border-color: var(--accent); color: var(--accent); }
+.as-note { display: block; margin-top: 8px; font-size: 12px; color: var(--muted); }

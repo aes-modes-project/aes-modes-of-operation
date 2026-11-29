@@ -45,3 +45,17 @@ def test_assistant_answers_common_questions():
     results = json.loads(res.stdout)
     wrong = [(r["q"], r["got"]) for r in results if not r["ok"]]
     assert not wrong, wrong
+
+
+def test_ai_answers_use_one_pinned_webllm_version_and_qwen3():
+    """AI answers: Qwen3 through WebLLM, the same pinned version in the page and the worker."""
+    import re
+    from pathlib import Path
+    js = Path(__file__).resolve().parents[1] / "aesmodes" / "web" / "static" / "js"
+    page, worker = (js / "assistant.js").read_text(), (js / "llm-worker.js").read_text()
+    v1 = re.search(r"@mlc-ai/web-llm@([\d.]+)", page).group(1)
+    v2 = re.search(r"@mlc-ai/web-llm@([\d.]+)", worker).group(1)
+    assert v1 == v2
+    assert "Qwen3-1.7B-q4f16_1-MLC" in page and "Qwen3-0.6B-q4f16_1-MLC" in page
+    assert "enable_thinking: false" in page                       # short answers, no hidden reasoning text
+    assert "CONTEXT" in page and "search(q)" in page               # generation is grounded on the retrieved passages
