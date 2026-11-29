@@ -15,7 +15,7 @@ shows each person's work under their own name.
    **Propose changes**, then **Create pull request**.
 5. GitHub runs all the tests on your change automatically. Nour reviews it and merges it.
 
-⚠️ Always start from the **current** version of a file on GitHub. If you upload an old copy
+Always start from the **current** version of a file on GitHub. If you upload an old copy
 from your laptop, it replaces everyone else's newer changes to that file.
 
 ## Working from VS Code or GitHub Desktop

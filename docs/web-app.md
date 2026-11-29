@@ -154,7 +154,7 @@ The tests in `tests/test_web.py` check that the server's numbers match the FIPS-
 After the project review, the app was split by audience:
 
 - **Encrypt & Decrypt** (`#tool`, the home page, `static/js/tool.js`): for people who only want to
-  use AES. Mode buttons, a key field with 🎲 generation for each key size, the zero IV or a chosen CTR
+  use AES. Mode buttons, a key field with key generation for each key size, the zero IV or a chosen CTR
   counter, and the message. Helpers: copy/paste buttons, Hex/Base64 (Base64 input is detected on
   paste), live length checks, *Decrypt this* / *Encrypt it again*, *Copy all details*, download,
   <kbd>Ctrl</kbd>+<kbd>Enter</kbd>, and a right-click menu on any selected text (*Decrypt this*,

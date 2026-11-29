@@ -289,21 +289,22 @@ All five modes are checked against the **NIST SP 800-38A** test vectors (F.1.1, 
 F.5.1), against `pycryptodome` with the zero IV, with round trips for many message lengths, and with
 error-propagation tests that confirm the behaviour described in
 [docs/modes-comparison.md](docs/modes-comparison.md). AES-192 and AES-256 are also checked against the NIST SP 800-38A vectors in every mode.
-Run `python -m pytest -v` to see all 438 tests. GitHub runs them too, on every push.
+Run `python -m pytest -v` to see all 470+ tests. GitHub runs them too, on every push.
 
 ## Live demo script
 
 For the presentation (about 4 minutes). Start the app with `python -m aesmodes.web` so it works offline.
 
-1. **Encrypt & Decrypt page.** Pick **CBC**, click **🎲 Generate** for an AES-256 key, click **Example**, press **Encrypt**.
-2. Switch the output to **Base64**, then click **🔓 Decrypt this**: the message comes back with the same settings.
+1. **Encrypt & Decrypt page.** Pick **CBC**, click **Generate** for an AES-256 key, click **Example**, press **Encrypt**.
+2. Switch the output to **Base64**, then click **Decrypt this**: the message comes back with the same settings.
 3. Click **Generate** again and decrypt: show the clear error with a wrong key.
 4. Select the ciphertext, **right-click → Decrypt this**.
-5. Switch to **CTR**, set the initial counter with 🎲, encrypt, and show that the receiver needs the same counter.
-6. Click **🔍 Explain step by step**: the same message on *Learn › Modes*, block by block; open one block in *How AES works*.
-7. **Experiments:** the ECB picture, then flip one bit and compare error propagation across the modes.
-8. **Compare modes:** tick "parallel" and "no error spread" in the helper; CTR is the answer.
-9. Finish with two quiz questions.
+5. Switch to **CTR**, set the initial counter with the shuffle button, encrypt, and show that the receiver needs the same counter.
+6. Click **Explain step by step**: the same message on *Learn › Modes*, block by block.
+7. **How AES works:** type your own key and a 16-character plaintext, press **Encrypt**: the ciphertext appears, then step through the rounds with your own bytes.
+8. **Experiments:** the ECB picture, flip one bit, then the **Birthday attack simulator**: run *Analysis* at 16 bits and show the three key sizes on one curve, then the *CBC collision*.
+9. **Compare modes:** tick "parallel" and "no error spread" in the helper; CTR is the answer.
+10. Finish with two quiz questions (they change every time).
 
 ## References
 
