@@ -14,7 +14,7 @@ Only the Python standard library is used here, so it runs in both places.
 Routes:
     GET  /api/version     package version
     GET  /api/sbox        S-box and inverse S-box
-    POST /api/aes         one-block AES walkthrough       {key, block, blockFormat}
+    POST /api/aes         one-block AES walkthrough       {key, block, blockFormat, operation}
     POST /api/keys        key expansion details           {key}
     POST /api/mode        encrypt/decrypt in any mode     {mode, operation, key, data, dataFormat, counter}
                           (dataFormat: text|hex to encrypt, hex|base64 to decrypt)
@@ -50,6 +50,13 @@ def _sbox(_: dict) -> dict:
 
 def _aes(b: dict) -> dict:
     key = ex.parse_key(b.get("key", ""))
+    if b.get("operation", "encrypt") == "decrypt":
+        block = ex.parse_bytes(b.get("block", ""), b.get("blockFormat", "hex"), "Ciphertext block")
+        if len(block) != 16:
+            raise ValueError(f"A ciphertext block is exactly 16 bytes (32 hex digits); yours is {len(block)}.")
+        result = ex.aes_walkthrough(key, block, decrypt=True)
+        result["note"] = None
+        return result
     block = ex.parse_bytes(b.get("block", ""), b.get("blockFormat", "hex"), "Plaintext block")
     note = None
     if len(block) > 16:

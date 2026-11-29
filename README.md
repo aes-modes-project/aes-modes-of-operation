@@ -7,9 +7,9 @@
 A free website that lets anyone **encrypt and decrypt with AES** in one click, and teaches **how AES
 and its five modes of operation work**, step by step, with your own key and text.
 
-| **Learn AES** | **Encrypt & Decrypt** | **News** |
+| **Learn AES** | **Encrypt & Decrypt** | **News** and **Videos & courses** |
 |---|---|---|
-| A numbered path: how AES works (with *your* key and plaintext, every step), key expansion, the five modes block by block, experiments, advantages and disadvantages of each mode, and a quiz with **new questions every time**. | Pick a mode, generate or paste a key, get the ciphertext. Messages **and files** (up to 25 MB), copy/paste buttons, Hex/Base64, *Decrypt this*, right-click to decrypt, Ctrl+Enter. | Recent AES research (IACR ePrint, arXiv) and headlines, refreshed every day. |
+| A numbered path: how AES works (with *your* key and plaintext, every step), key expansion, the five modes block by block, experiments, advantages and disadvantages of each mode, and a quiz with **new questions every time**. | Pick a mode, generate or paste a key, get the ciphertext. Messages **and files** (up to 25 MB), copy/paste buttons, Hex/Base64, *Decrypt this*, right-click to decrypt, Ctrl+Enter. | Recent AES research (IACR ePrint, arXiv) and headlines, refreshed every day; recommended videos, courses and reading. |
 
 Also on every page:
 
@@ -173,13 +173,13 @@ There are two ways to open it, and both run the same code:
 
 | Section | What it teaches |
 |---|---|
-| **1 · How AES works** | Type your own key and plaintext, press Encrypt: the ciphertext appears at once, and every step uses your input. Step through every state of the block (41, 49 or 57 for AES-128/192/256): S-box lookup, animated ShiftRows, MixColumns matrix maths in GF(2⁸), bit-level AddRoundKey |
+| **1 · How AES works** | Type your own key and plaintext, press Encrypt: the ciphertext appears at once, and every step uses your input. **Decrypt** runs the inverse cipher step by step (InvShiftRows, InvSubBytes, InvMixColumns, round keys in reverse). Step through every state of the block (41, 49 or 57 for AES-128/192/256): S-box lookup, animated ShiftRows, MixColumns matrix maths in GF(2⁸), bit-level AddRoundKey |
 | **2 · Key expansion** | How each of the 44, 52 or 60 key words is built (RotWord, SubWord, Rcon, and AES-256's extra SubWord) |
 | **3 · Modes of operation** | Encrypt or decrypt any message; see the padding byte by byte and a block diagram with every real value |
 | **4 · Experiments** | The ECB picture, flipping one ciphertext bit, what a zero IV leaks, and the **Birthday attack simulator** (see below) |
 | **5 · Compare modes** | Advantages and disadvantages of each mode, when to use it, a "which mode fits my needs?" helper, the properties table |
 | **6 · Quiz** | Ten questions, **different every time** (a question bank plus questions generated with random numbers: padding, XOR, rounds, counters, bit flips), each explained with a link back to the right page |
-| **7 · Videos & courses** | Recommended videos (Computerphile, Christof Paar), Coursera courses (Stanford, Colorado) and reading (NIST standards, textbooks) |
+| **Videos & courses** (top bar) | Recommended videos (Computerphile, Christof Paar), Coursera courses (Stanford, Colorado) and reading (NIST standards, textbooks) |
 
 Two more parts of the site:
 

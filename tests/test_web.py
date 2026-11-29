@@ -98,3 +98,20 @@ def test_image_encryption_keeps_length(client):
     r = client.post("/api/image", json={"mode": "ECB", "key": KEY,
                                         "pixels": base64.b64encode(pixels).decode()}).get_json()
     assert len(base64.b64decode(r["pixels"])) == len(pixels)
+
+
+def test_aes_walkthrough_decrypts_back_to_the_plaintext():
+    """How AES works can also decrypt: the inverse cipher, step by step (FIPS-197 5.3)."""
+    from aesmodes.api import handle
+    key = "5468617473206d79204b756e67204675"                 # "Thats my Kung Fu"
+    s, enc = handle("POST", "/api/aes", {"key": key, "block": "Two One Nine Two", "blockFormat": "text"})
+    assert s == 200 and enc["ciphertext"] == "29c3505f571420f6402299b31a02d73a"
+    s, dec = handle("POST", "/api/aes", {"key": key, "block": enc["ciphertext"], "operation": "decrypt"})
+    assert s == 200 and dec["operation"] == "decrypt"
+    assert bytes.fromhex(dec["output"]) == b"Two One Nine Two" and dec["plaintext"] == enc["plaintext"]
+    ops = [st["op"] for st in dec["steps"]]
+    assert len(ops) == 41 and ops[:6] == ["Input", "AddRoundKey", "InvShiftRows", "InvSubBytes", "AddRoundKey", "InvMixColumns"]
+    assert "InvMixColumns" not in ops[-3:]                    # final round has none
+    assert dec["steps"][1]["keyIndex"] == 10 and dec["steps"][-1]["keyIndex"] == 0
+    s, err = handle("POST", "/api/aes", {"key": key, "block": "29c3", "operation": "decrypt"})
+    assert s == 400 and "16 bytes" in err["error"]

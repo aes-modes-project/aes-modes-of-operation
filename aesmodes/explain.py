@@ -115,8 +115,9 @@ def key_expansion_details(key: bytes) -> List[Dict]:
 # --------------------------------------------------------------------------
 # AES walkthrough (encryption of one block)
 # --------------------------------------------------------------------------
-def _mix_detail(before: core.State, after: core.State) -> List[Dict]:
+def _mix_detail(before: core.State, after: core.State, matrix=None) -> List[Dict]:
     """For each column: the input column, output column, and the four products per output byte."""
+    matrix = matrix or core._MIX
     cols = []
     for c in range(4):
         col = [before[r][c] for r in range(4)]
@@ -124,7 +125,7 @@ def _mix_detail(before: core.State, after: core.State) -> List[Dict]:
         for r in range(4):
             terms = []
             for k in range(4):
-                coef = core._MIX[r][k]
+                coef = matrix[r][k]
                 terms.append({"coef": coef, "byte": f"{col[k]:02x}",
                               "product": f"{core.gmul(coef, col[k]):02x}"})
             rows.append({"terms": terms, "result": f"{after[r][c]:02x}"})
@@ -133,12 +134,17 @@ def _mix_detail(before: core.State, after: core.State) -> List[Dict]:
     return cols
 
 
-def aes_walkthrough(key: bytes, block: bytes) -> Dict:
-    """Encrypt one block and record every step with its before/after states."""
+def aes_walkthrough(key: bytes, block: bytes, decrypt: bool = False) -> Dict:
+    """Encrypt (or decrypt) one block and record every step with its before/after states.
+
+    Decryption follows the inverse cipher of FIPS-197 section 5.3: AddRoundKey with the last
+    round key, then per round InvShiftRows, InvSubBytes, AddRoundKey, InvMixColumns (none in
+    the final round). "plaintext" and "ciphertext" in the result always mean what they say."""
     if len(block) != 16:
         raise ValueError("AES works on exactly 16 bytes.")
     aes = core.AES(key)
     rks = aes.round_keys
+    nr = aes.nr
     steps: List[Dict] = []
 
     def add(rnd, op, before, after, **extra):
@@ -146,33 +152,41 @@ def aes_walkthrough(key: bytes, block: bytes) -> Dict:
 
     s = core.bytes_to_state(block)
     add(0, "Input", s, s)
-    t = core.add_round_key(s, rks[0])
-    add(0, "AddRoundKey", s, t, roundKey=mat(rks[0]))
+    first = nr if decrypt else 0
+    t = core.add_round_key(s, rks[first])
+    add(0, "AddRoundKey", s, t, roundKey=mat(rks[first]), keyIndex=first)
     s = t
-    for rnd in range(1, aes.nr + 1):
-        t = core.sub_bytes(s)
-        add(rnd, "SubBytes", s, t)
-        s = t
-        t = core.shift_rows(s)
-        add(rnd, "ShiftRows", s, t)
-        s = t
-        if rnd != aes.nr:
-            t = core.mix_columns(s)
-            add(rnd, "MixColumns", s, t, mix=_mix_detail(s, t))
-            s = t
-        t = core.add_round_key(s, rks[rnd])
-        add(rnd, "AddRoundKey", s, t, roundKey=mat(rks[rnd]))
-        s = t
+    for rnd in range(1, nr + 1):
+        if decrypt:
+            t = core.inv_shift_rows(s); add(rnd, "InvShiftRows", s, t); s = t
+            t = core.inv_sub_bytes(s); add(rnd, "InvSubBytes", s, t); s = t
+            t = core.add_round_key(s, rks[nr - rnd])
+            add(rnd, "AddRoundKey", s, t, roundKey=mat(rks[nr - rnd]), keyIndex=nr - rnd); s = t
+            if rnd != nr:
+                t = core.inv_mix_columns(s)
+                add(rnd, "InvMixColumns", s, t, mix=_mix_detail(s, t, core._INV_MIX)); s = t
+        else:
+            t = core.sub_bytes(s); add(rnd, "SubBytes", s, t); s = t
+            t = core.shift_rows(s); add(rnd, "ShiftRows", s, t); s = t
+            if rnd != nr:
+                t = core.mix_columns(s)
+                add(rnd, "MixColumns", s, t, mix=_mix_detail(s, t)); s = t
+            t = core.add_round_key(s, rks[rnd])
+            add(rnd, "AddRoundKey", s, t, roundKey=mat(rks[rnd]), keyIndex=rnd); s = t
 
-    ciphertext = core.state_to_bytes(s)
-    assert ciphertext == aes.encrypt_block(block)          # same result as the core cipher
+    out = core.state_to_bytes(s)
+    expected = aes.decrypt_block(block) if decrypt else aes.encrypt_block(block)
+    assert out == expected                                  # same result as the core cipher
     return {
+        "operation": "decrypt" if decrypt else "encrypt",
         "key": hx(key),
         "keyBits": aes.key_bits,
         "nk": aes.nk,
-        "rounds": aes.nr,
-        "plaintext": hx(block),
-        "ciphertext": ciphertext.hex(),
+        "rounds": nr,
+        "input": hx(block),
+        "output": out.hex(),
+        "plaintext": out.hex() if decrypt else hx(block),
+        "ciphertext": hx(block) if decrypt else out.hex(),
         "roundKeys": [mat(k) for k in rks],
         "keyExpansion": key_expansion_details(key),
         "steps": steps,

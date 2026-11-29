@@ -7,8 +7,8 @@
   /* "Use AES" is one page (the tool); "Learn AES" is the numbered path */
   const LEARN = [["home", "Overview"], ["aes", "1 · How AES works"], ["keys", "2 · Key expansion"],
     ["modes", "3 · Modes of operation"], ["lab", "4 · Experiments"], ["compare", "5 · Compare modes"],
-    ["quiz", "6 · Quiz"], ["resources", "7 · Videos & courses"]];
-  const NAMES = Object.fromEntries([["tool", "Encrypt & Decrypt"], ["news", "AES news"]].concat(LEARN.map(([id, n]) => [id, n.replace(/^\d · /, "")])));
+    ["quiz", "6 · Quiz"]];
+  const NAMES = Object.fromEntries([["tool", "Encrypt & Decrypt"], ["news", "AES news"], ["resources", "Videos & courses"]].concat(LEARN.map(([id, n]) => [id, n.replace(/^\d · /, "")])));
 
   /* ---------------------------------------------------------------- the rounds figure (Overview) */
   function homeDiagram() {
@@ -76,7 +76,7 @@
   function updateBack() {
     const b = $("#back-btn");
     if (!b) return;
-    b.hidden = !trail.length;
+    b.hidden = !trail.length || current === "tool";       // never on the main page
     if (trail.length) b.title = `Back to ${NAMES[trail[trail.length - 1]] || "previous page"}`;
   }
   function goBack() {
@@ -88,13 +88,13 @@
 
   function show() {
     const page = (location.hash || "#tool").slice(1);
-    const known = ["tool", "news"].concat(LEARN.map((x) => x[0]));
+    const known = ["tool", "news", "resources"].concat(LEARN.map((x) => x[0]));
     const p = known.includes(page) ? page : "tool";
     if (current && current !== p) trail.push(current);
     if (trail.length > 50) trail.shift();
     current = p;
     updateBack();
-    const group = p === "tool" ? "use" : p === "news" ? "news" : "learn";
+    const group = p === "tool" ? "use" : p === "news" ? "news" : p === "resources" ? "resources" : "learn";
     document.body.dataset.group = group;
     $("#subnav").hidden = group !== "learn";
     $$(".page").forEach((s) => s.classList.toggle("active", s.id === `page-${p}`));

@@ -7,9 +7,10 @@ The website has three parts in the top bar, plus two helpers on every page:
 
 | Part | For | What it does |
 |---|---|---|
-| **Learn AES** | students | seven numbered lessons: Overview, How AES works, Key expansion, Modes of operation, Experiments, Compare modes, Quiz, Videos & courses |
+| **Learn AES** | students | an overview and six numbered lessons: How AES works, Key expansion, Modes of operation, Experiments, Compare modes, Quiz |
 | **Encrypt & Decrypt** | everyone | encrypt or decrypt a message or a file with any mode and key size |
 | **News** | everyone | recent AES research and headlines, refreshed every day |
+| **Videos & courses** | everyone | recommended videos, online courses and reading |
 | **AES Assistant** | everyone | the chat button: answers questions from the site's own lessons |
 | **Light / dark, install** | everyone | the moon button switches the theme; the site can be installed as an app on iPhone, Android and desktop |
 
@@ -94,6 +95,11 @@ appears at once, with *Copy* and *Jump to the last step*. Then step through ever
 (**41, 49 or 57** steps for AES-128/192/256) with the buttons, the timeline, the slider or the ← → keys;
 every step uses your own bytes and round keys. *Official example* loads the FIPS-197 one.
 
+Switch to **Decrypt** (or click *Decrypt this* under a result) to run the **inverse cipher** on a 32-hex-digit
+ciphertext block: AddRoundKey with the last round key, then per round InvShiftRows (rows slide right),
+InvSubBytes (the inverse S-box), AddRoundKey with the round keys in reverse order, and InvMixColumns
+(matrix 0e 0b 0d 09); the final round has no InvMixColumns.
+
 | Operation | What you see |
 |---|---|
 | Input | your characters, their bytes, and how they fill the 4×4 state column by column |
@@ -148,8 +154,8 @@ link back to the right lesson.
 |---|---|
 | ![Compare modes](images/compare.png) | ![Quiz](images/quiz.png) |
 
-### 7 · Videos & courses
-Recommended videos, online courses and reading (NIST standards, textbooks).
+### Videos & courses (top bar)
+Recommended videos, online courses and reading (NIST standards, textbooks), next to News as extra material.
 
 ### News and the AES Assistant
 **News** lists recent AES papers (IACR ePrint, arXiv) and headlines (Google News), collected by

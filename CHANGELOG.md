@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here, one entry per development step.
 
+## [0.16.0] – Decrypt in How AES works
+### Added
+- **How AES works → Decrypt**: the inverse cipher step by step (InvShiftRows, InvSubBytes with the
+  inverse S-box, AddRoundKey with the round keys in reverse order, InvMixColumns with the inverse
+  matrix), and *Decrypt this* / *Encrypt this* under each result.
+### Changed
+- **Videos & courses** moved to the top bar next to News (extra material, not a numbered lesson).
+- The Back button no longer appears on the main page (Encrypt & Decrypt).
+- Phones: the top bar uses short labels (Encrypt, Videos); logo and theme button share one row.
+- Link preview image and description for sharing the site; project metadata (authors, links).
+
 ## [0.15.0] – Birthday attack simulator
 ### Added
 - **Birthday attack simulator** (Learn AES → Experiments → 4.4), four experiments:
