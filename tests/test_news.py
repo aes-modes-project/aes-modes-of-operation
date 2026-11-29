@@ -8,6 +8,8 @@ from fetch_news import collect, is_about_aes, parse_feed  # noqa: E402
 RSS = b"""<?xml version="1.0"?><rss version="2.0"><channel><title>x</title>
 <item><title>Faster AES-GCM on small chips</title><link>https://example.org/a</link>
 <pubDate>Tue, 24 Nov 2026 10:00:00 GMT</pubDate><description>about AES</description></item>
+<item><title>Voice calls over Tor</title><link>https://example.org/c</link>
+<pubDate>Mon, 23 Nov 2026 09:00:00 GMT</pubDate><description>uses AES once for transport</description></item>
 <item><title>Lattice signatures</title><link>https://example.org/b</link>
 <pubDate>Mon, 23 Nov 2026 10:00:00 GMT</pubDate><description>no block ciphers here</description></item>
 </channel></rss>"""
@@ -20,14 +22,14 @@ ATOM = b"""<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom">
 
 def test_parse_rss_and_atom():
     rss = parse_feed(RSS, "IACR ePrint", "research")
-    assert [i["date"] for i in rss] == ["2026-11-24", "2026-11-23"]
+    assert [i["date"] for i in rss] == ["2026-11-24", "2026-11-23", "2026-11-23"]
     atom = parse_feed(ATOM, "arXiv", "research")
     assert atom[0]["title"] == "New related-key analysis of AES-256" and atom[0]["link"] == "https://arxiv.org/abs/1"
 
 
 def test_only_items_about_aes_are_kept():
     items = parse_feed(RSS, "IACR ePrint", "research")
-    assert [is_about_aes(i) for i in items] == [True, False]
+    assert [is_about_aes(i) for i in items] == [True, False, False]   # AES only in passing: dropped
     assert not is_about_aes({"title": "aes sedai fan fiction", "kind": "news", "text": ""})
 
 

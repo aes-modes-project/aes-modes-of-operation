@@ -34,9 +34,8 @@ SOURCES = [
         "hl": "en-US", "gl": "US", "ceid": "US:en"}), "Google News", "news"),
 ]
 
-# what counts as "about AES": the acronym in capitals, or these phrases
-RELEVANT = re.compile(r"\bAES\b|Advanced Encryption Standard|Rijndael|\bGCM\b|block cipher", re.IGNORECASE)
-ACRONYM = re.compile(r"\bAES\b")          # "aes" in lower case is often not the cipher
+# "AES" in capitals; in lower case it is often not the cipher
+ACRONYM = re.compile(r"\bAES\b")
 
 
 def _text(node, tag, ns=""):
@@ -82,10 +81,14 @@ def parse_feed(xml: bytes, source: str, kind: str) -> list:
 
 
 def is_about_aes(item: dict) -> bool:
+    """Keep items that are really about AES: named in the title, or (for papers)
+    mentioned at least twice in the abstract of a paper on ciphers or encryption."""
     title, text = item["title"], item.get("text", "")
-    if item["kind"] == "news":                       # headlines: the title must mention it
-        return bool(ACRONYM.search(title) or re.search(r"Advanced Encryption Standard", title, re.I))
-    return bool(ACRONYM.search(title) or ACRONYM.search(text) or RELEVANT.search(title))
+    if ACRONYM.search(title) or re.search(r"Advanced Encryption Standard|Rijndael", title, re.I):
+        return True
+    if item["kind"] == "news":
+        return False
+    return len(ACRONYM.findall(text)) >= 2 and bool(re.search(r"cipher|encrypt|cryptanaly", title + text, re.I))
 
 
 def fetch(url: str, timeout: float = 20) -> bytes:
@@ -94,11 +97,12 @@ def fetch(url: str, timeout: float = 20) -> bytes:
         return r.read()
 
 
-def collect(sources=SOURCES, fetcher=fetch, limit: int = 40) -> dict:
+def collect(sources=SOURCES, fetcher=fetch, limit: int = 40, per_source: int = 15) -> dict:
     items, failed = [], []
     for url, name, kind in sources:
         try:
-            items += [i for i in parse_feed(fetcher(url), name, kind) if is_about_aes(i)]
+            found = [i for i in parse_feed(fetcher(url), name, kind) if is_about_aes(i)]
+            items += sorted(found, key=lambda i: i["date"], reverse=True)[:per_source]   # keep the mix balanced
         except Exception as err:                                       # one bad source must not stop the rest
             failed.append(f"{name}: {type(err).__name__}")
     seen, unique = set(), []
