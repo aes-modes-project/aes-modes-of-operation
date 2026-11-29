@@ -66,7 +66,7 @@ modes' advantages and disadvantages, and includes experiments such as the famous
 |---|---|
 | **Nour Alkhatib** | AES core (128/192/256), padding, the five modes, the learning app, web version (Pyodide, GitHub Pages), AES Encryptor, Encrypt & Decrypt page, integration and tests |
 | **Christy Khaddaa** | Standalone ECB and CBC modules (`aesmodes/ecb.py`, `aesmodes/cbc.py`) with support for longer keys and text, an independent second implementation checked by `tests/test_christy_ecb_cbc.py` |
-| **Carla Doumit** | CFB and OFB: shared CFB helper, OFB feedback documentation, feedback values in the block diagrams, 50 tests (`tests/test_cfb_ofb.py`), verification write-up (`docs/cfb-ofb-verification.md`), menu link |
+| **Carla Doumit** | CFB and OFB: shared CFB helper, OFB feedback documentation, feedback values in the block diagrams, 50 tests (`tests/test_cfb_ofb.py`), verification write-up (`docs/cfb-ofb-verification.md`), the first "Use AES" tab and its how-to guide |
 | **Andrew Sleiman** | CTR desktop interface (`andrew_gui.py`, Tkinter, all five modes) and CTR tests (`tests/test_andrew_ctr.py`) |
 
 The commit history shows each person's own commits (see *Insights → Contributors* on GitHub).

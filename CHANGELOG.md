@@ -18,6 +18,8 @@ encrypting must be quick and simple, and learning should be a separate, richer p
   and avoid it, a "which mode fits my needs?" helper, and the beyond-these-modes note on integrity) and
   **6 · Quiz** (12 questions with explanations and links back to the pages).
 - The Modes page shows each mode's advantages and disadvantages; the Overview has a glossary.
+- Carla's "Use AES" tab (her first version of the quick tool) is merged into the Encrypt & Decrypt
+  page; her "How do I encrypt and decrypt a message?" guide is shown there.
 - Team work merged into the code: Carla's CFB/OFB helpers, feedback details, 50 tests and
   verification doc (previously in a zip); Andrew's CTR desktop GUI and tests (from his branch);
   tests for Christy's standalone ECB/CBC modules.
