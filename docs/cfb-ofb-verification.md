@@ -1,6 +1,6 @@
 # CFB and OFB — implementation and verification
 
-EECE 455/632 | Project 8: AES Again | Assigned section: Carla Doumit
+Assigned section: Carla Doumit
 
 ## Implementation
 

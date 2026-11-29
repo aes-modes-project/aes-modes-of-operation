@@ -1,20 +1,33 @@
-# The learning app
+# The website
 
-Folder: [`aesmodes/web/`](../aesmodes/web/) · Online at **https://aes-modes-project.github.io/aes-modes-of-operation/** · Locally: `python -m aesmodes.web`
+Online at **https://aes-modes-project.github.io/aes-modes-of-operation/** · Locally: `python -m aesmodes.web` ·
+Code: [`aesmodes/web/`](../aesmodes/web/) and [`aesmodes/api.py`](../aesmodes/api.py)
 
-The app is a local web page that **teaches** AES and its modes visually. It runs on your own computer:
-a small Python server (Flask) calls the project's AES and modes code, and your browser draws the
-results. No cryptography is done in JavaScript. Every number on screen comes from
-`aesmodes/aes_core.py` and the mode files (`aesmodes/ecb.py` … `ctr.py`, reached through `modes.py`).
+The website has three parts in the top bar, plus two helpers on every page:
+
+| Part | For | What it does |
+|---|---|---|
+| **Learn AES** | students | seven numbered lessons: Overview, How AES works, Key expansion, Modes of operation, Experiments, Compare modes, Quiz, Videos & courses |
+| **Encrypt & Decrypt** | everyone | encrypt or decrypt a message or a file with any mode and key size |
+| **News** | everyone | recent AES research and headlines, refreshed every day |
+| **AES Assistant** | everyone | the chat button: answers questions from the site's own lessons |
+| **Light / dark, install** | everyone | the moon button switches the theme; the site can be installed as an app on iPhone, Android and desktop |
+
+**No cryptography is done in JavaScript.** Every number on screen comes from the project's Python code
+(`aes_core.py`, `fastaes.py`, the mode files, `explain.py`, `birthday.py`, `filecrypt.py`) through the
+request handlers in `api.py`. The JavaScript only draws.
 
 ```
- browser (static/)                      Python (aesmodes/)
- ┌──────────────────────────┐  JSON   ┌───────────────────────────────┐
- │ index.html, css, js      │ ──────► │ web/server.py   (Flask routes)│
- │ draws matrices, diagrams │ ◄────── │ explain.py      (step data)   │
- │ KaTeX for the formulas   │         │ aes_core.py, modes.py, padding│
- └──────────────────────────┘         └───────────────────────────────┘
+ browser (static/)                         Python (aesmodes/)
+ ┌─────────────────────────────┐  JSON   ┌──────────────────────────────────────┐
+ │ index.html, css, js         │ ──────► │ api.py         (request handlers)    │
+ │ draws matrices, diagrams,   │ ◄────── │ explain.py, birthday.py, filecrypt.py│
+ │ charts; KaTeX for formulas  │         │ aes_core.py, fastaes.py, modes, …    │
+ └─────────────────────────────┘         └──────────────────────────────────────┘
+   online: the Python runs in the browser (Pyodide) · locally: in a small Flask server
 ```
+
+![Learn AES overview](images/home.png)
 
 ## Two ways to run it
 
@@ -29,7 +42,7 @@ results. No cryptography is done in JavaScript. Every number on screen comes fro
 Both versions use the **same request handlers** (`aesmodes/api.py`), which call the same AES and
 modes code, so they always give identical results. When the page loads, it tries `api/version`. If a
 local server answers, it uses the server; otherwise it loads Pyodide and the files
-`aesmodes/{__init__,aes_core,padding,modes,explain,api}.py`, and runs them in the browser. The footer
+the `aesmodes/*.py` files listed in `py/files.json`, and runs them in the browser. The footer
 shows which one is in use.
 
 ### How the online version is published
@@ -37,9 +50,11 @@ shows which one is in use.
 `.github/workflows/pages.yml` runs on every push to `main`:
 
 1. **test**: installs `requirements-dev.txt` and runs all tests. If any test fails, nothing is published.
-2. **deploy**: downloads Pyodide with `npm pack pyodide@0.26.4`, runs
-   `python tools/build_site.py --pyodide <folder>`, and publishes the resulting `_site/` folder to GitHub
-   Pages.
+2. **deploy**: collects the latest AES news (`tools/fetch_news.py`), downloads Pyodide with
+   `npm pack pyodide@0.26.4`, runs `python tools/build_site.py --pyodide <folder>`, and publishes the
+   resulting `_site/` folder to GitHub Pages.
+
+The workflow also runs **every day** (so the News page stays fresh) and on every pull request (tests only).
 
 One-time setup (already done for this repo): **Settings → Pages → Build and deployment → Source: GitHub
 Actions**.
@@ -59,70 +74,106 @@ python -m aesmodes.web                # opens http://127.0.0.1:8455
 Options: `--port 9000` to use another port, `--no-browser` to not open the browser automatically.
 Stop it with **Ctrl+C**. The default port 8455 avoids port 5000, which macOS uses for AirPlay.
 
-## The four sections
+## The pages
+
+### Encrypt & Decrypt
+Pick a **mode** (with a one-line description and a link to its pros and cons), a **key** (AES-128, 192 or
+256; *Generate*, *Example key*, copy and paste buttons), and type a **message** or drop a **file**.
+CBC, CFB and OFB use the all-zero IV of the specification; CTR has its own initial counter (random button).
+Helpers: Hex/Base64 output, *Auto copy & paste*, *Decrypt this* / *Swap*, *Copy all details*, download,
+<kbd>Ctrl</kbd>+<kbd>Enter</kbd>, and a **right-click menu** on any selected text (*Decrypt this*,
+*Encrypt this*, *Explain step by step*). Files become `name.aesm` (see [encryptor.md](encryptor.md)).
+
+| Light | Dark |
+|---|---|
+| ![Encrypt & Decrypt](images/tool.png) | ![Encrypt & Decrypt, dark theme](images/tool-dark.png) |
 
 ### 1 · How AES works
-Every key field has an **AES-128 / AES-192 / AES-256** selector. Choosing a size loads an example key
-of that length, and you can also type any key of 32, 48 or 64 hex digits.
-
-Encrypts one 16-byte block and lets you step through every intermediate state (**41, 49 or 57** for
-AES-128, AES-192 or AES-256; buttons, the
-timeline, the slider, or the ← → keys; space plays and pauses). Each operation has its own visual and
-explanation:
+Type **your own key and plaintext** (16 characters, as text or hex) and press **Encrypt**: the ciphertext
+appears at once, with *Copy* and *Jump to the last step*. Then step through every state of the block
+(**41, 49 or 57** steps for AES-128/192/256) with the buttons, the timeline, the slider or the ← → keys;
+every step uses your own bytes and round keys. *Official example* loads the FIPS-197 one.
 
 | Operation | What you see |
 |---|---|
-| Input | the 16 bytes filling the 4×4 state column by column (hover to match bytes to cells) |
-| SubBytes | before/after matrices and the full S-box with the looked-up row, column and result highlighted |
+| Input | your characters, their bytes, and how they fill the 4×4 state column by column |
+| SubBytes | before/after and the full S-box with the looked-up row, column and result highlighted |
 | ShiftRows | an animation of the rows rotating left by 0, 1, 2 and 3 places |
-| MixColumns | the matrix multiplication for the chosen column, and the GF(2⁸) products for the chosen output byte |
-| AddRoundKey | state ⊕ round key = new state, plus the XOR of the chosen byte bit by bit |
+| MixColumns | the matrix multiplication for the chosen column, and the GF(2⁸) products for one byte |
+| AddRoundKey | state ⊕ round key, and the XOR of one byte bit by bit |
 
-"The journey of the state" shows the state after every round as a small color map. Colors follow
-byte values, so you can see the plaintext's structure disappear.
-
-![SubBytes step](images/aes-subbytes.png)
+| Your own input | SubBytes | MixColumns |
+|---|---|---|
+| ![How AES works with your input](images/aes-yours.png) | ![SubBytes](images/aes-subbytes.png) | ![MixColumns](images/aes-mixcolumns.png) |
 
 ### 2 · Key expansion
-All 44, 52 or 60 words of the key schedule. Clicking a word shows how it was computed: RotWord →
-SubWord → ⊕ Rcon every N<sub>k</sub> words, the extra SubWord step of AES-256, or the plain XOR with
-the word N<sub>k</sub> places back.
+All 44, 52 or 60 words of the key schedule. Click a word to see how it was made: RotWord → SubWord →
+⊕ Rcon every N<sub>k</sub> words, the extra SubWord of AES-256, or the plain XOR with the word
+N<sub>k</sub> places back.
+
+![AES-256 key expansion](images/keys-aes256-subword.png)
 
 ### 3 · Modes of operation
-Pick a mode, type a message, and encrypt or decrypt. The page shows:
-- the mode's definition, formulas (typeset with KaTeX), and properties;
-- the **padding** of the last block, byte by byte (message, zero padding, pad count);
-- a **block diagram** with the real values of every block, including the chaining arrows. Click a block
-  to see its formula with the actual numbers, and open its AES encryption in section 1;
-- the result, with buttons to copy it or decrypt it again.
+Pick a mode, type a message, encrypt or decrypt. The page shows the mode's formulas, the **padding**
+byte by byte, and a **block diagram with the real values** of every block and the chaining arrows.
+Click a block to see its formula with the actual numbers and open its AES encryption in lesson 1.
 
 ![CBC chain](images/modes-cbc-chain.png)
 
 ### 4 · Experiments
-1. **The ECB picture problem.** A picture is encrypted with all five modes and the encrypted bytes are
-   drawn as pixels. ECB keeps the outline; the others look like noise. You can also upload your own
-   image (it's converted to 128×128 pixels with 4 gray levels).
-2. **Flip one bit.** One ciphertext bit is flipped and the table shows how many plaintext bits are
-   wrong in each block, for every mode.
-3. **What a zero IV gives away.** Two similar messages are encrypted and identical ciphertext blocks
-   are highlighted.
+1. **The ECB picture problem.** A picture encrypted with all five modes: ECB keeps the outline, the
+   others look like noise. You can use your own image.
+2. **Flip one bit.** How many plaintext bits break in each block, for every mode.
+3. **What a zero IV gives away.** Two similar messages, identical ciphertext blocks highlighted.
 4. **Birthday attack simulator.** The birthday paradox with 8/16/24-bit values, collisions of
    truncated AES outputs, empirical vs theoretical collision probability for AES-128/192/256 (an
-   SVG chart), and a CBC ciphertext collision with a toy 16-bit block cipher that reveals
-   P<sub>i</sub> ⊕ P<sub>j</sub>. Truncation keeps it fast; it simulates the bound, it does not attack AES.
+   SVG chart: the key size does not move the bound), and a CBC ciphertext collision with a toy
+   16-bit block cipher that reveals P<sub>i</sub> ⊕ P<sub>j</sub>. Truncation keeps it fast; it
+   simulates the bound, it does not attack AES.
 
-![ECB picture experiment](images/lab-ecb-picture.png)
+| ECB picture | Birthday analysis | CBC collision |
+|---|---|---|
+| ![ECB picture](images/lab-ecb-picture.png) | ![Birthday analysis](images/birthday-analysis.png) | ![CBC collision](images/birthday-cbc.png) |
+
+### 5 · Compare modes
+A card per mode with **advantages, disadvantages and when to use it**, a "which mode fits my needs?"
+helper, and the properties table.
+
+### 6 · Quiz
+Ten questions, **new ones every time**: six from a bank and four generated with random numbers
+(padding, XOR, ShiftRows, rounds, CTR counters, key words, bit flips). Each answer is explained, with a
+link back to the right lesson.
+
+| Compare modes | Quiz |
+|---|---|
+| ![Compare modes](images/compare.png) | ![Quiz](images/quiz.png) |
+
+### 7 · Videos & courses
+Recommended videos, online courses and reading (NIST standards, textbooks).
+
+### News and the AES Assistant
+**News** lists recent AES papers (IACR ePrint, arXiv) and headlines (Google News), collected by
+`tools/fetch_news.py` when the site is published and every day. The **AES Assistant** ranks short
+answers (`static/js/kb.js`, the mode facts and the quiz explanations) with BM25, the retrieval part of
+a RAG system, all in the browser: no AI service, no API key, works offline.
+
+| AES Assistant | News |
+|---|---|
+| ![AES Assistant](images/assistant.png) | ![News](images/news.png) |
 
 ## Server API
 
 | Method | Path | Body | Returns |
 |---|---|---|---|
+| GET | `/api/version` | – | the package version |
 | GET | `/api/sbox` | – | S-box and inverse S-box |
 | POST | `/api/aes` | `key` (32/48/64 hex digits), `block`, `blockFormat` (`hex`/`text`) | 41/49/57 steps with before/after states, round keys, MixColumns detail, `keyBits`, `rounds` |
 | POST | `/api/keys` | `key` | the 44/52/60 words and how each was computed |
 | POST | `/api/mode` | `mode`, `operation`, `key`, `data`, `dataFormat`, `counter` | output, padding, one record per block |
 | POST | `/api/bitflip` | `key`, `message`, `byte`, `bit`, `counter` | damaged bits per block for each mode |
 | POST | `/api/image` | `mode`, `key`, `pixels` (base64), `counter` | encrypted pixels (base64) |
+| POST | `/api/file/encrypt` | `mode`, `key`, `counter`, `name`, `data` (base64) | the `.aesm` file (base64) |
+| POST | `/api/file/decrypt` | `key`, `data` (base64) | the original file, its name, mode and key size |
 | POST | `/api/birthday/paradox` | `bits` (8/16/24) | draws until the first repeat, the values, theory |
 | POST | `/api/birthday/aes` | `bits`, `key` or `keyBits` | the two plaintexts and ciphertexts whose truncated outputs match |
 | POST | `/api/birthday/analysis` | `bits`, `trials`, `keySizes` | empirical and theoretical probability on a grid of n |
@@ -135,35 +186,25 @@ after decrypting with the wrong key.
 
 | File | Purpose |
 |---|---|
-| `aesmodes/explain.py` | records intermediate values from the core code in JSON form |
 | `aesmodes/api.py` | the request handlers, shared by the Flask server and the in-browser version |
-| `aesmodes/web/server.py` | Flask server: passes `/api/...` requests to `api.py` |
-| `tools/build_site.py` | builds the online version into `_site/` |
-| `.github/workflows/pages.yml` | runs the tests and publishes the online version |
-| `aesmodes/web/__main__.py` | `python -m aesmodes.web` entry point |
-| `static/index.html` | page structure and the written explanations |
-| `static/css/style.css` | the LaTeX-style look (Computer Modern fonts from KaTeX) |
-| `static/js/common.js` | server calls, matrix drawing, helpers |
-| `static/js/aes.js`, `keys.js`, `modes.js`, `lab.js` | one file per section |
-| `static/vendor/katex/` | KaTeX 0.16 (MIT license), bundled so the app works offline |
+| `aesmodes/explain.py` | step-by-step data for the lessons |
+| `aesmodes/birthday.py` | the birthday-bound experiments |
+| `aesmodes/filecrypt.py` | the `.aesm` file format |
+| `aesmodes/web/server.py`, `__main__.py` | the local server (`python -m aesmodes.web`) |
+| `static/index.html` | all pages and their text |
+| `static/css/style.css` | the look: pastel and grey, light and dark themes |
+| `static/js/common.js` | Python start-up (Pyodide or server), `api()`, drawing helpers |
+| `static/js/main.js` | navigation, Back button, theme, install button |
+| `static/js/tool.js` | Encrypt & Decrypt |
+| `static/js/aes.js`, `keys.js`, `modes.js`, `lab.js`, `birthday.js`, `compare.js`, `quiz.js` | one file per lesson or experiment |
+| `static/js/guide.js` | the facts about each mode, used on every page |
+| `static/js/assistant.js`, `kb.js` | the AES Assistant and what it knows |
+| `static/js/news.js`, `static/news.json` | the News page and its data |
+| `static/manifest.webmanifest`, `static/sw.js`, `static/icons/` | the installable app |
+| `static/vendor/katex/` | KaTeX (MIT license), bundled so formulas work offline |
+| `tools/build_site.py`, `tools/fetch_news.py` | build the website, collect the news |
+| `.github/workflows/pages.yml` | tests, news, and publishing |
 
-The tests in `tests/test_web.py` check that the server's numbers match the FIPS-197 and core results.
-
-## Two parts: use and learn (v0.8)
-
-After the project review, the app was split by audience:
-
-- **Encrypt & Decrypt** (`#tool`, the home page, `static/js/tool.js`): for people who only want to
-  use AES. Mode buttons, a key field with key generation for each key size, the zero IV or a chosen CTR
-  counter, and the message. Helpers: copy/paste buttons, Hex/Base64 (Base64 input is detected on
-  paste), live length checks, *Decrypt this* / *Encrypt it again*, *Copy all details*, download,
-  <kbd>Ctrl</kbd>+<kbd>Enter</kbd>, and a right-click menu on any selected text (*Decrypt this*,
-  *Encrypt this*, *Copy*, *Explain step by step*). On the Modes page the right-click menu decrypts
-  with that page's mode, key and counter.
-- **Learn AES** (`#home` … `#quiz`): the numbered learning path, with a second menu row and *Next*
-  links. *Explain step by step* in the tool opens the same computation on page 3.
-
-The teaching facts about each mode (advantages, disadvantages, when to use it) live in one file,
-`static/js/guide.js`, and are shown by the tool, the Modes page and the Compare page.
-`static/js/compare.js` adds the "which mode fits my needs?" helper and `static/js/quiz.js` the quiz.
-All encryption still goes through `/api/mode`, which now also accepts Base64 ciphertext.
+Tests: `tests/test_web.py`, `test_api_and_site.py` and `test_tool_page.py` check the pages and the API
+against FIPS-197 and the core code; `test_birthday.py`, `test_quiz.py`, `test_assistant.py` and
+`test_news.py` cover the newer parts.

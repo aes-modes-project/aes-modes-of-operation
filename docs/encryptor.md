@@ -2,43 +2,37 @@
 
 File encryption is part of the main page: **Encrypt & Decrypt → File**. (The old separate
 Encryptor address now forwards there.) The page sends the file to the request handlers in
-`aesmodes/api.py` (`/api/file/encrypt`, `/api/file/decrypt`), which use `aesmodes/filecrypt.py`;
-in the web version this Python runs inside your browser, so nothing is uploaded.
+`aesmodes/api.py` (`/api/file/encrypt`, `/api/file/decrypt`), which use `aesmodes/filecrypt.py`.
+On the website this Python runs **inside your browser** (Pyodide), so the file is never uploaded.
 
-| Encrypting a file | Decrypting a message |
+| Encrypting a file | Decrypting the .aesm file |
 |---|---|
-| ![Encrypt a file](images/encryptor-file.png) | ![Decrypt a message](images/encryptor-decrypt.png) |
+| ![Encrypt a file](images/encryptor-file.png) | ![Decrypt a file](images/encryptor-decrypt.png) |
 
 ## Using it
 
-1. **What to encrypt:** a message (typed) or a file (up to 25 MB, any type).
-2. **Mode:** ECB, CBC, CFB, OFB or CTR. The page explains each one; ECB shows a warning because
-   identical blocks give identical ciphertext.
-3. **Key:** AES-128, 192 or 256, from a **password** or a **hex key** (32, 48 or 64 hex digits;
-   *Generate* makes a random one).
-4. **IV / counter:** CBC, CFB and OFB use an all-zero IV, as the project specification asks, or a
-   random IV. CTR takes the initial counter you type (default `…01`) or a random one.
-5. **Encrypt.** A message becomes a text token starting with `AESM1:` that you can paste in a chat or
-   email. A file becomes `name.aesm`.
+1. Open **Encrypt & Decrypt**, keep **Encrypt**, and switch from *Message* to **File**.
+2. Pick the **mode** (ECB, CBC, CFB, OFB or CTR) and the **key**: AES-128, 192 or 256, typed or made
+   with **Generate**. CBC, CFB and OFB use the all-zero IV of the project specification; CTR uses the
+   initial counter on the page.
+3. Drop any file (up to 25 MB) and press **Encrypt**, then **Save file**: you get `name.aesm`.
+4. To get it back: choose **Decrypt**, drop the `.aesm` file, use the **same key**, press **Decrypt**
+   and save the original file. The mode, key size, counter and file name are read from the file.
 
-To decrypt, paste the token or drop the `.aesm` file. The page reads the header, shows the detected
-mode and key size, and asks only for the password or key.
+A wrong key or a changed byte is detected (HMAC tag) and reported instead of giving a broken file.
 
 ## How it works
 
 ```
- page (app.js) ──postMessage──▶  Web Worker (worker.js)
-   buttons, file drop,             Pyodide = Python in WebAssembly
-   progress bar, downloads         runs aesmodes/filecrypt.py
-                                     ├─ fastaes.py   (AES rounds)
-                                     ├─ blocks.py    (counter helpers, mode names)
-                                     └─ padding.py   (zeros + pad-count byte)
+ Encrypt & Decrypt page (tool.js)          aesmodes/api.py  →  aesmodes/filecrypt.py
+   file drop, key, mode, Save file  ─────►   /api/file/encrypt     ├─ fastaes.py  (AES rounds)
+                                    ◄─────   /api/file/decrypt     ├─ blocks.py   (counters, modes)
+                                                                   └─ padding.py  (zeros + pad count)
+ (on the website the Python runs in the browser with Pyodide; locally in the Flask server)
 ```
 
-* **Same Python code.** The worker loads the project's own `aesmodes/*.py` files, so the website, the
-  command line and the tests all run identical code. Nothing is sent to a server.
-* **Web Worker.** Encryption runs in a background thread, so the page stays responsive and can show
-  progress while a large file is processed.
+* **Same Python code.** The website, the local server, the command line and the tests all run the
+  same `aesmodes/*.py` files.
 * **FastAES** (`fastaes.py`). The teaching `AES` class computes every step separately so the learning
   app can display it. It takes about 7 s per MB. `FastAES` merges SubBytes, ShiftRows and MixColumns
   into four 256-entry lookup tables (*T-tables*). The tables are built from our own S-box and GF(2⁸)
@@ -47,12 +41,12 @@ mode and key size, and asks only for the password or key.
 * **Streaming modes** (`filecrypt.ModeStream`). They work like `modes.py` but keep only the chaining
   value (previous ciphertext block, OFB register or counter), so data can be processed in chunks.
   The tests check that the output is byte-for-byte equal to `modes.py`.
-* **Passwords → keys.** PBKDF2-HMAC-SHA256 with 200,000 iterations and a random 16-byte salt gives the
+* **Passwords → keys** (command line). PBKDF2-HMAC-SHA256 with 200,000 iterations and a random 16-byte salt gives the
   AES key plus a separate 32-byte MAC key. Because the salt is random, the same password gives a
   different key every time.
 * **Integrity.** None of the five modes notices a wrong key or a changed ciphertext on its own: they
   just output garbage. An HMAC-SHA256 tag over the whole container (*encrypt-then-MAC*) is checked
-  before decrypting, so the page can say "wrong password, or the file was changed".
+  before decrypting, so the page can say "wrong key, or the file was changed".
 
 ## The `.aesm` format
 
@@ -74,7 +68,7 @@ All integers are big-endian.
 | 47+*n* | … | ciphertext, padded with zeros + pad-count byte |
 | end−32 | 32 | HMAC-SHA256 of everything before it |
 
-A text token is `AESM1:` followed by the base64 of the same container.
+The library can also write a message as a text token: `AESM1:` followed by the base64 of the same container.
 
 ## Command line
 

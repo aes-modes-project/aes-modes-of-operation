@@ -21,7 +21,9 @@ Nothing to install: the website runs the project's own Python code directly in y
 An educational implementation of **AES** (with **128-, 192- and 256-bit keys**) written from scratch in Python, together with its five
 classic **modes of operation**: ECB, CBC, CFB, OFB and Counter (CTR).
 
-![The Encrypt & Decrypt page](docs/images/tool.png)
+| Learn AES | Encrypt & Decrypt |
+|---|---|
+| ![Learn AES overview](docs/images/home.png) | ![Encrypt & Decrypt](docs/images/tool.png) |
 
 > **Educational use only.** This project follows the course specification (for example, an
 > all-zero IV), which is deliberately predictable so results can be checked by hand. Do not use it to
@@ -57,7 +59,8 @@ classic **modes of operation**: ECB, CBC, CFB, OFB and Counter (CTR).
 - [x] **Step 10 – Web version**: the learning app online on GitHub Pages, with tests run on every push
 - [x] **Step 11 – File encryption**: real files in any mode and key size, now part of Encrypt & Decrypt ([docs](docs/encryptor.md))
 - [x] **Step 12 – Instructor feedback**: one app with *Encrypt & Decrypt* (quick use) and *Learn AES* (pros and cons of each mode, quiz), usability helpers, all team members' work merged
-- [ ] **Step 13 – Report and presentation**: written report, live demo ([demo script](#live-demo-script)), video
+- [x] **Step 13 – Going further**: your own input in *How AES works*, a quiz that changes every time, the AES Assistant, a daily News page and the **Birthday attack simulator**
+- [ ] **Step 14 – Report and presentation**: written report, live demo ([demo script](#live-demo-script)), video
 
 ## Team & contributions
 
@@ -65,7 +68,7 @@ classic **modes of operation**: ECB, CBC, CFB, OFB and Counter (CTR).
 |---|---|---|
 | **Nour Alkhatib** | AES core (`aes_core.py`, `fastaes.py`), padding, CTR (`ctr.py`), `modes.py`, the web app (Encrypt & Decrypt + Learn AES), file encryption, the installable app, integration | FIPS-197 / NIST tests, site tests, most of `docs/` |
 | **Christy Khaddaa** | ECB and CBC (`ecb.py`, `cbc.py`), with text input and all key sizes | `tests/test_christy_ecb_cbc.py` |
-| **Carla Doumit** | CFB and OFB (`cfb.py`, `ofb.py`, one shared loop per mode), the feedback values in the block diagrams, the first "Use AES" tab and its how-to guide | `tests/test_cfb_ofb.py` (50 tests), `docs/cfb-ofb-verification.md` |
+| **Carla Doumit** | CFB and OFB (`cfb.py`, `ofb.py`, one shared loop per mode), the feedback values in the block diagrams, the first "Use AES" page and its how-to guide | `tests/test_cfb_ofb.py` (50 tests), `docs/cfb-ofb-verification.md` |
 | **Andrew Sleiman** | The desktop app (`desktop.py`, Tkinter, all five modes) | `tests/test_andrew_ctr.py` |
 
 The commit history shows each person's own commits (see *Insights → Contributors* on GitHub).
@@ -89,16 +92,18 @@ aes-modes-of-operation/
 │   ├── explain.py             # step-by-step data for the web app
 │   ├── api.py                 # request handlers, shared by the local server and the web version
 │   ├── filecrypt.py           # file encryptor: streaming modes, passwords, HMAC, .aesm format
+│   ├── birthday.py            # birthday-bound experiments (paradox, truncated AES, CBC collision)
 │   ├── desktop.py             # desktop app (python -m aesmodes.desktop)
 │   ├── __main__.py            # command-line demo (python -m aesmodes)
 │   └── web/
 │       ├── server.py          # local server (python -m aesmodes.web)
 │       ├── static/            # the web app: index.html, css/, js/, vendor/katex/
 │       │   └── js/            # guide.js (facts about each mode, used everywhere), tool.js,
-│       │                      # aes.js, keys.js, modes.js, lab.js, compare.js, quiz.js, …
+│       │                      # aes.js, keys.js, modes.js, lab.js, birthday.js, compare.js,
+│       │                      # quiz.js, assistant.js + kb.js, news.js, main.js, common.js
 │       ├── static/sw.js, static/manifest.webmanifest, static/icons/   # installable app
 │       └── encryptor/         # forwards the old Encryptor link to the main page
-├── tests/                     # 430+ tests, run on every push and pull request
+├── tests/                     # 470+ tests, run on every push and pull request
 │   ├── test_aes_core.py       # FIPS-197 vectors + random cross-checks
 │   ├── test_padding.py
 │   ├── test_ecb.py            # ECB: NIST SP 800-38A F.1.1
@@ -109,11 +114,13 @@ aes-modes-of-operation/
 │   ├── test_key_sizes.py      # AES-192/256 in every mode
 │   ├── test_package_layout.py # one file per mode, nothing defined twice
 │   ├── test_web.py, test_api_and_site.py, test_tool_page.py   # web app and site build
+│   ├── test_birthday.py, test_quiz.py, test_assistant.py, test_news.py  # newer features
 │   └── test_filecrypt.py      # FastAES, streaming modes, .aesm files, command line
 ├── docs/                      # one page per topic and per mode, plus screenshots
 ├── tools/build_site.py        # builds the web version for GitHub Pages
+├── tools/fetch_news.py        # collects the AES news (run daily by the workflow)
 ├── .github/
-│   ├── workflows/pages.yml    # tests on every push and pull request; publishes from main
+│   ├── workflows/pages.yml    # tests on every push and pull request; publishes from main; daily news
 │   └── pull_request_template.md
 ├── CONTRIBUTING.md            # team workflow: upload → pull request → review
 ├── CHANGELOG.md               # what changed in each step
@@ -181,17 +188,17 @@ Two more parts of the site:
 - **News**: recent AES research and headlines, refreshed every day by the publishing workflow
   (`tools/fetch_news.py`).
 
-The **Encrypt & Decrypt** page (the home page) is the quick way in: no theory, just encrypt.
-
-| | |
+| How AES works, with your own input | Birthday attack simulator |
 |---|---|
-| ![Compare modes](docs/images/compare.png) | ![Quiz](docs/images/quiz.png) |
-
-| | |
-|---|---|
+| ![How AES works](docs/images/aes-yours.png) | ![Birthday analysis](docs/images/birthday-analysis.png) |
 | ![SubBytes](docs/images/aes-subbytes.png) | ![MixColumns](docs/images/aes-mixcolumns.png) |
-| ![CBC chain](docs/images/modes-cbc-chain.png) | ![ECB picture](docs/images/lab-ecb-picture.png) |
-| ![AES-256 key expansion](docs/images/keys-aes256-subword.png) | |
+| ![Compare modes](docs/images/compare.png) | ![Quiz](docs/images/quiz.png) |
+| ![AES Assistant](docs/images/assistant.png) | ![News](docs/images/news.png) |
+| ![AES-256 key expansion](docs/images/keys-aes256-subword.png) | ![Dark theme](docs/images/tool-dark.png) |
+
+![CBC block diagram with real values](docs/images/modes-cbc-chain.png)
+
+![The ECB picture](docs/images/lab-ecb-picture.png)
 
 Every value is computed by the Python code in `aesmodes/`. The browser only draws. See
 [docs/web-app.md](docs/web-app.md) for how it works.

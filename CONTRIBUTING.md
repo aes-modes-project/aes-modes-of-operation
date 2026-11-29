@@ -30,6 +30,6 @@ from your laptop, it replaces everyone else's newer changes to that file.
 |---|---|
 | `aesmodes/` | Python code: AES core, padding, **one file per mode** (`ecb.py` … `ctr.py`), shared pieces in `blocks.py` |
 | `aesmodes/web/static/` | the website (Encrypt & Decrypt + Learn AES) |
-| `aesmodes/web/encryptor/` | the file Encryptor website |
+| `aesmodes/web/encryptor/` | forwards the old Encryptor link to Encrypt & Decrypt |
 | `tests/` | tests (`test_<topic>.py`) |
 | `docs/` | explanations and screenshots |

@@ -13,6 +13,9 @@ All notable changes to this project are documented here, one entry per developme
 - `aesmodes/birthday.py` (experiments and theory), `static/js/birthday.js` (controls, SVG chart),
   four `/api/birthday/*` routes, `tests/test_birthday.py`.
 - Two quiz questions and two AES Assistant answers about the birthday bound.
+- New screenshots of the current website everywhere on GitHub (README and docs), including dark
+  theme, your-own-input AES, the assistant and News; docs/web-app.md and docs/encryptor.md rewritten
+  for the current pages.
 
 ## [0.14.0] – Your own example, new quiz every time
 ### Changed
