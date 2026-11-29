@@ -119,3 +119,5 @@ textarea.mono, input.mono { font-size: 14px; }
 .how-grid p { margin: 6px 0 0; font-size: 14.5px; color: var(--muted); }
 .fine { font-size: 13.5px; color: var(--muted); margin-top: 16px; }
 .foot { text-align: center; font-size: 13.5px; color: var(--muted); padding: 22px 20px 34px; }
+
+.toplinks { display: flex; gap: 14px; flex-wrap: wrap; }

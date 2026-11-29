@@ -70,6 +70,7 @@ modes' advantages and disadvantages, and includes experiments such as the famous
 | **Andrew Sleiman** | CTR desktop interface (`andrew_gui.py`, Tkinter, all five modes) and CTR tests (`tests/test_andrew_ctr.py`) |
 
 The commit history shows each person's own commits (see *Insights → Contributors* on GitHub).
+To add or change something, follow [CONTRIBUTING.md](CONTRIBUTING.md): every change goes through a pull request.
 
 ## Repository structure
 
@@ -122,6 +123,7 @@ aes-modes-of-operation/
 ├── .github/workflows/
 │   └── pages.yml          # on every push: run the tests, then publish the web version
 ├── CHANGELOG.md           # what changed in each step
+├── CONTRIBUTING.md        # team workflow: upload → pull request → review
 ├── requirements.txt       # runtime dependencies
 ├── requirements-dev.txt   # testing dependencies
 ├── pyproject.toml         # project metadata + pytest configuration
