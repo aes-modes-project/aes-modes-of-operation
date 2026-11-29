@@ -68,3 +68,41 @@ def test_mode_guide_covers_all_modes_with_pros_and_cons():
     for m in ["ECB", "CBC", "CFB", "OFB", "CTR"]:
         block = guide.split(f"  {m}: {{", 1)[1].split("\n  },", 1)[0]
         assert "pros:" in block and "cons:" in block and "use:" in block
+
+
+# ------------------------------------------------------------ File mode (merged Encryptor)
+@pytest.mark.parametrize("mode", ["ECB", "CBC", "CFB", "OFB", "CTR"])
+def test_file_round_trip_through_the_api(mode):
+    data = base64.b64encode(bytes(range(256)) * 41 + b"tail").decode()
+    s1, enc = handle("POST", "/api/file/encrypt", {"mode": mode, "key": KEY, "counter": "ff", "name": "notes.pdf", "data": data})
+    assert s1 == 200 and enc["name"] == "notes.pdf.aesm" and enc["mode"] == mode
+    s2, dec = handle("POST", "/api/file/decrypt", {"key": KEY, "data": enc["data"]})
+    assert s2 == 200 and dec["data"] == data and dec["name"] == "notes.pdf" and dec["mode"] == mode
+
+
+def test_file_with_wrong_key_is_refused():
+    _, enc = handle("POST", "/api/file/encrypt", {"mode": "CBC", "key": KEY, "name": "a.txt",
+                                                    "data": base64.b64encode(b"secret").decode()})
+    status, err = handle("POST", "/api/file/decrypt", {"key": "00" * 16, "data": enc["data"]})
+    assert status == 400 and "key" in err["error"]
+
+
+def test_installable_app_files():
+    import json
+    m = json.loads((STATIC / "manifest.webmanifest").read_text())
+    assert m["display"] == "standalone"
+    for icon in m["icons"]:
+        assert (STATIC / icon["src"]).exists()
+    assert (STATIC / "sw.js").exists() and (STATIC / "icons" / "apple-touch-icon.png").exists()
+    html = (STATIC / "index.html").read_text(encoding="utf-8")
+    assert 'rel="manifest"' in html and "apple-touch-icon" in html
+
+
+def test_site_has_no_emoji_and_no_course_code():
+    import re
+    emoji = re.compile("[\U0001F300-\U0001FAFF☀-⛿️]")
+    files = [STATIC / "index.html"] + sorted((STATIC / "js").glob("*.js"))
+    for f in files:
+        text = f.read_text(encoding="utf-8")
+        assert not emoji.search(text), f"emoji in {f.name}"
+        assert "EECE" not in text and "Project 8" not in text, f"course code in {f.name}"

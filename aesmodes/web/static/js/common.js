@@ -90,6 +90,8 @@ async function api(path, body) {
 }
 
 /* ------------------------------------------------------------ DOM helpers */
+/* a line icon from the sprite at the top of index.html */
+const icon = (name) => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
@@ -156,7 +158,8 @@ const toBin = (b) => parseInt(b, 16).toString(2).padStart(8, "0");
 function byteColor(b) {
   const v = typeof b === "string" ? parseInt(b, 16) : b;
   const hue = Math.round((v * 360) / 256 + 200) % 360;
-  return { bg: `hsl(${hue} 62% 89%)`, fg: `hsl(${hue} 45% 28%)` };
+  /* lightness comes from the theme (style.css: --cell-*), so dark mode recolours live */
+  return { bg: `hsl(${hue} var(--cell-s) var(--cell-l))`, fg: `hsl(${hue} var(--cellfg-s) var(--cellfg-l))` };
 }
 
 /* 4x4 state matrix (list of rows of hex strings) */

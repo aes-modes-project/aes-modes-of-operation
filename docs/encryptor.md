@@ -1,10 +1,9 @@
-# The AES Encryptor
+# File encryption (.aesm)
 
-**Live:** https://aes-modes-project.github.io/aes-modes-of-operation/encryptor/
-
-The learning app shows *how* AES and the modes work. The Encryptor is an *application* of them: a
-small, separate website where you can encrypt real messages and files with the project's own AES,
-in any of the five modes and with any key size.
+File encryption is part of the main page: **Encrypt & Decrypt → File**. (The old separate
+Encryptor address now forwards there.) The page sends the file to the request handlers in
+`aesmodes/api.py` (`/api/file/encrypt`, `/api/file/decrypt`), which use `aesmodes/filecrypt.py`;
+in the web version this Python runs inside your browser, so nothing is uploaded.
 
 | Encrypting a file | Decrypting a message |
 |---|---|

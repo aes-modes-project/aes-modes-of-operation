@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented here, one entry per development step.
 
+## [0.11.0] – A fresh look, files on the same page, installable app
+### Changed
+- New look: pastel accents on cool greys, softer cards, a gradient title and logo, and a
+  **light / dark** switch (follows the device setting until you choose).
+- **No emojis**: a small set of line icons is used everywhere instead.
+- The course code and project number are no longer shown on the site (it is for everyone).
+- **Back** sits under the logo on the left.
+- **Files are encrypted on Encrypt & Decrypt** (Message | File switch). The separate Encryptor
+  page is gone; its old address forwards to the main page. Same `.aesm` format.
+### Added
+- **Install as an app** on iPhone, Android and desktop: web app manifest, icons, and a service
+  worker so the installed app opens offline. An *Install app* button appears where supported
+  (on iPhone it explains *Share → Add to Home Screen*).
+- `/api/file/encrypt` and `/api/file/decrypt`; tests for files, the app manifest, and a check
+  that the site has no emojis or course code.
+
 ## [0.10.0] – Cleaner Learn AES, easier navigation
 ### Changed
 - The Learn AES start page is now **Overview**: a short title, a grid of lessons with icons,

@@ -66,7 +66,7 @@ App.pages.quiz = (() => {
   function score() {
     const n = answered.size, ok = [...answered.values()].filter(Boolean).length;
     $("#quiz-score").innerHTML = n === Q.length
-      ? `<b>${ok} / ${Q.length}</b> ${ok === Q.length ? "— perfect! 🎉" : ok >= Q.length * 0.7 ? "— well done." : "— have another look at the linked pages and try again."}`
+      ? `<b>${ok} / ${Q.length}</b> ${ok === Q.length ? "— perfect!" : ok >= Q.length * 0.7 ? "— well done." : "— have another look at the linked pages and try again."}`
       : `${n} of ${Q.length} answered · ${ok} correct`;
     $("#quiz-bar").style.width = `${(100 * n) / Q.length}%`;
   }

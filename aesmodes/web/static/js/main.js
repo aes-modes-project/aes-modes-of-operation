@@ -20,9 +20,8 @@
     const grid = (x, y, plain) => {
       let g = "";
       for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
-        const hue = plain ? 208 : (r * 97 + c * 53 + 30) % 360;
-        const light = plain ? 88 - ((r + c) % 2) * 4 : 80;
-        g += `<rect x="${x + c * 15}" y="${y + r * 15}" width="13" height="13" rx="2.5" style="fill:hsl(${hue} 60% ${light}%)"/>`;
+        const hue = plain ? 228 : (r * 97 + c * 53 + 30) % 360;
+        g += `<rect x="${x + c * 15}" y="${y + r * 15}" width="13" height="13" rx="2.5" style="fill:hsl(${hue} var(--cell-s) var(--cell-l))${plain && (r + c) % 2 ? ";opacity:.75" : ""}"/>`;
       }
       return g;
     };
@@ -101,13 +100,68 @@
     $$(".page").forEach((s) => s.classList.toggle("active", s.id === `page-${p}`));
     $$(".subnav a").forEach((a) => a.classList.toggle("active", a.dataset.page === p));
     $$(".primary-nav a").forEach((a) => a.classList.toggle("active", a.dataset.group === group));
-    document.title = `${NAMES[p]} · AES Modes · EECE 455/632`;
+    document.title = `${NAMES[p]} · AES Modes of Operation`;
     syncKeyInputs();
     if (!started[p] && App.pages[p] && App.pages[p].run) { started[p] = true; App.pages[p].run(); }
     window.scrollTo({ top: 0 });
   }
 
+  /* ---------------------------------------------------------------- light / dark */
+  function applyTheme(t) {
+    document.documentElement.dataset.theme = t;
+    const b = $("#theme-btn");
+    b.innerHTML = icon(t === "dark" ? "sun" : "moon");
+    b.title = t === "dark" ? "Switch to light mode" : "Switch to dark mode";
+    const meta = $("#theme-color");
+    if (meta) meta.content = t === "dark" ? "#15171c" : "#f2f3f7";
+  }
+  function setupTheme() {
+    applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+    $("#theme-btn").addEventListener("click", () => {
+      const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      try { localStorage.setItem("aes.theme", t); } catch (e) { /* storage unavailable */ }
+      applyTheme(t);
+    });
+  }
+
+  /* ---------------------------------------------------------------- install as an app (iPhone / Android / desktop) */
+  function setupInstall() {
+    const btn = $("#install-btn");
+    const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+    if (standalone) return;                                   // already running as the installed app
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+    let deferred = null;
+    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; btn.hidden = false; });
+    window.addEventListener("appinstalled", () => { btn.hidden = true; toast("Installed: open AES Modes from your home screen"); });
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (ios) btn.hidden = false;                              // Safari has no install prompt: show how to do it
+    btn.addEventListener("click", async () => {
+      if (deferred) { deferred.prompt(); await deferred.userChoice; deferred = null; btn.hidden = true; return; }
+      showInstallHelp(ios);
+    });
+  }
+  function showInstallHelp(ios) {
+    let d = $("#install-help");
+    if (!d) {
+      d = el("div", { id: "install-help", class: "sheet-modal", role: "dialog", "aria-modal": "true" },
+        el("div", { class: "sheet-card" },
+          el("button", { class: "icon-btn round close", type: "button", "aria-label": "Close", html: icon("x"), onclick: () => (d.hidden = true) }),
+          el("img", { src: "static/icons/icon-192.png", alt: "", width: 64, height: 64 }),
+          el("h3", {}, "Install AES Modes"),
+          el("ol", { html: ios
+            ? "<li>Tap the <b>Share</b> button in Safari's toolbar.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. The app opens full screen and works offline.</li>"
+            : "<li>Open the browser menu <b>⋮</b>.</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Confirm. The app opens in its own window and works offline.</li>" })));
+      d.addEventListener("click", (e) => { if (e.target === d) d.hidden = true; });
+      document.body.append(d);
+    }
+    d.hidden = false;
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
+    setupTheme();
+    setupInstall();
     Object.values(App.pages).forEach((pg) => pg.init && pg.init());
     homeDiagram();
     pagers();

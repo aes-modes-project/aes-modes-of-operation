@@ -73,11 +73,14 @@ App.pages.tool = (() => {
     last: null,                    // last successful result (+ the settings that made it)
     outFmt: { encrypt: "hex", decrypt: "text" },   // chosen result format per operation
   };
-  let op, inFmt, outFmt;
+  let op, inFmt, outFmt, kind;
+  const F = { file: null, result: null };        // File mode: the chosen file and the last result
+  const MAX_FILE = 25 * 1024 * 1024;
+  const fmtBytes = (n) => n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1048576).toFixed(2)} MB`;
 
   /* ---------------------------------------------------------------- setup */
   function init() {
-    op = segmented("t-op", (v) => { setOp(v); if (v === "decrypt") autoPaste(); });
+    op = segmented("t-op", (v) => { setOp(v); if (v === "decrypt" && kind.get() === "text") autoPaste(); });
     store.set("key", S.key);
     const auto = $("#t-auto");
     auto.checked = S.auto;
@@ -87,6 +90,13 @@ App.pages.tool = (() => {
       toast("Example key loaded (the NIST test key)");
     });
     inFmt = segmented("t-in-fmt", () => { updateInInfo(); });
+    kind = segmented("t-kind", setKind);
+    const drop = $("#t-drop"), finput = $("#t-file");
+    finput.addEventListener("change", () => finput.files[0] && chooseFile(finput.files[0]));
+    ["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+    ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+    drop.addEventListener("drop", (e) => e.dataTransfer.files[0] && chooseFile(e.dataTransfer.files[0]));
+    $("#t-fout-save").addEventListener("click", saveFile);
     outFmt = segmented("t-out-fmt", (v) => { S.outFmt[S.last.operation] = v; renderOutput(); });
 
     const modes = $("#t-modes");
@@ -154,12 +164,93 @@ App.pages.tool = (() => {
     const g = MODE_GUIDE[m];
     const hint = $("#t-mode-hint");
     hint.className = "t-hint" + (g.warn ? " warn" : "");
-    hint.innerHTML = `${g.warn ? "⚠️ " : ""}<b>${m} · ${g.name}.</b> ${g.hint} `;
+    hint.innerHTML = `${g.warn ? icon("warn") : ""}<b>${m} · ${g.name}.</b> ${g.hint} `;
     hint.append(el("a", { href: "#compare", onclick: () => App.pages.compare && App.pages.compare.focus(m) }, "Pros & cons →"));
     $("#t-iv-box").hidden = m === "ECB" || m === "CTR";
     $("#t-ctr-box").hidden = m !== "CTR";
     $("#t-ecb-box").hidden = m !== "ECB";
     $("#t-step3-title").textContent = m === "CTR" ? "Initial counter" : m === "ECB" ? "IV" : "Initial vector (IV)";
+  }
+
+  /* ---------------------------------------------------------------- Message | File */
+  function setKind(v) {
+    kind.set(v);
+    const file = v === "file";
+    $("#t-msg-box").hidden = file;
+    $("#t-file-box").hidden = !file;
+    $("#t-explain").hidden = file;
+    $("#page-tool").classList.toggle("file-mode", file);
+    showError("t-error", null); hideOutput(); updateFileLabels();
+  }
+
+  function updateFileLabels() {
+    const dec = op.get() === "decrypt";
+    $("#t-file").accept = dec ? ".aesm" : "";
+    if (!F.file) {
+      $("#t-file-label").innerHTML = dec ? "Drop an <b>.aesm</b> file here, or <u>choose one</u>" : "Drop a file here, or <u>choose one</u>";
+      $("#t-file-sub").textContent = dec ? "A file encrypted on this page. Use the same key." : "Any file up to 25 MB: a photo, a PDF, a document…";
+    }
+  }
+
+  function chooseFile(file) {
+    if (file.size > MAX_FILE) { showError("t-error", new Error(`This file is ${fmtBytes(file.size)}; files up to 25 MB are supported.`)); return; }
+    F.file = file;
+    $("#t-file-label").innerHTML = `<b>${file.name.replace(/[<>&]/g, "")}</b>`;
+    $("#t-file-sub").textContent = `${fmtBytes(file.size)} · click to choose another`;
+    $("#t-drop").classList.add("has-file");
+    showError("t-error", null); hideOutput();
+  }
+
+  const readB64 = (file) => new Promise((ok, fail) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result).split(",")[1] || "");
+    r.onerror = () => fail(new Error("The file could not be read."));
+    r.readAsDataURL(file);
+  });
+
+  async function runFile(key) {
+    const dec = op.get() === "decrypt";
+    if (!F.file) { showError("t-error", new Error(dec ? "Choose the .aesm file to decrypt." : "Choose a file to encrypt.")); return; }
+    const btn = $("#t-run"); btn.disabled = true; btn.classList.add("busy");
+    $("#t-run").innerHTML = `${icon(dec ? "unlock" : "lock")}Working…`;
+    try {
+      const data = await readB64(F.file);
+      const r = dec
+        ? await api("/api/file/decrypt", { key, data })
+        : await api("/api/file/encrypt", { key, data, mode: S.mode, name: F.file.name,
+            counter: S.mode === "CTR" ? $("#t-ctr").value : null });
+      F.result = Object.assign(r, { operation: dec ? "decrypt" : "encrypt" });
+      if (dec) { setMode(r.mode); if (r.counter) $("#t-ctr").value = r.counter; }
+      showFileOut();
+    } catch (err) {
+      showError("t-error", new Error(err.message + (dec ? " The key must be exactly the one used to encrypt the file." : "")));
+      hideOutput();
+    } finally {
+      btn.disabled = false; btn.classList.remove("busy");
+      $("#t-run").innerHTML = `${icon(dec ? "unlock" : "lock")}${dec ? "Decrypt" : "Encrypt"}`;
+    }
+  }
+
+  function showFileOut() {
+    const r = F.result, dec = r.operation === "decrypt";
+    $("#t-fout").hidden = false;
+    $("#t-fout-name").textContent = r.name;
+    $("#t-fout-info").textContent = dec
+      ? ` · ${fmtBytes(r.outBytes)} · decrypted with AES-${r.keyBits} ${r.mode}`
+      : ` · ${fmtBytes(r.inBytes)} → ${fmtBytes(r.outBytes)} · AES-${r.keyBits} ${r.mode}`;
+    $("#t-fout-note").textContent = dec
+      ? "The mode, key size and counter were read from the file, and its tamper check passed."
+      : "Keep your key: you need exactly the same key to decrypt this file. The mode and IV/counter are stored inside it.";
+    $("#t-fout").classList.remove("pop"); void $("#t-fout").offsetWidth; $("#t-fout").classList.add("pop");
+  }
+
+  function saveFile() {
+    const r = F.result; if (!r) return;
+    const bin = atob(r.data), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" }));
+    const a = el("a", { href: url, download: r.name }); document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
 
   function setOp(v) {
@@ -172,8 +263,9 @@ App.pages.tool = (() => {
     $("#t-in-fmt").innerHTML = dec
       ? '<button data-v="hex" class="on">Hex</button><button data-v="base64">Base64</button>'
       : '<button data-v="text" class="on">Text</button><button data-v="hex">Hex</button>';
-    $("#t-run").innerHTML = dec ? "🔓 Decrypt" : "🔒 Encrypt";
+    $("#t-run").innerHTML = dec ? `${icon("unlock")}Decrypt` : `${icon("lock")}Encrypt`;
     if (dec) autoDetectCipher();
+    F.file = null; $("#t-file").value = ""; $("#t-drop").classList.remove("has-file"); updateFileLabels();
     hideOutput(); updateInInfo();
   }
 
@@ -208,7 +300,7 @@ App.pages.tool = (() => {
     const n = kind === "hex" ? text.replace(/\s+/g, "").length / 2 : kind === "base64" ? Math.floor(text.replace(/\s+/g, "").length * 3 / 4) : 0;
     if (!kind || n < 16) return;                       // not a ciphertext: leave the box alone
     box.value = text; autoDetectCipher(); updateInInfo();
-    toast("📋 Pasted the ciphertext from your clipboard");
+    toast("Pasted the ciphertext from your clipboard");
   }
 
   function autoDetectCipher() {
@@ -244,6 +336,7 @@ App.pages.tool = (() => {
     showError("t-error", null);
     const key = cleanHex($("#t-key").value);
     if (!keyBits(key)) { showError("t-error", new Error("Fix the key first: it needs 32, 48 or 64 hex digits. Or press “Generate”.")); $("#t-key").focus(); return; }
+    if (kind.get() === "file") { await runFile(key); return; }
     const data = $("#t-in").value;
     if (!data.trim()) { showError("t-error", new Error(op.get() === "encrypt" ? "Type a message to encrypt." : "Paste a ciphertext to decrypt.")); $("#t-in").focus(); return; }
     const counter = S.mode === "CTR" ? $("#t-ctr").value : null;
@@ -268,11 +361,11 @@ App.pages.tool = (() => {
       ? `<button data-v="text">Text</button><button data-v="hex">Hex</button>`
       : `<button data-v="hex">Hex</button><button data-v="base64">Base64</button>`;
     outFmt.set(dec && r.outputText === null ? "hex" : S.outFmt[r.operation]);
-    $("#t-next").innerHTML = dec ? "🔒 Encrypt it again" : "🔓 Decrypt this";
+    $("#t-next").innerHTML = dec ? `${icon("lock")}Encrypt it again` : `${icon("unlock")}Decrypt this`;
     renderOutput();
     $("#t-out-wrap").classList.remove("pop"); void $("#t-out-wrap").offsetWidth; $("#t-out-wrap").classList.add("pop");
   }
-  function hideOutput() { $("#t-out-wrap").hidden = true; }
+  function hideOutput() { $("#t-out-wrap").hidden = true; $("#t-fout").hidden = true; }
 
   function outputValue() {
     const r = S.last, f = outFmt.get();
@@ -348,6 +441,7 @@ App.pages.tool = (() => {
   /* fill the tool from another page or the right-click menu */
   function open({ operation, data, mode, key, counter, run: go = true }) {
     location.hash = "#tool";
+    if (kind.get() !== "text") setKind("text");
     if (mode) setMode(mode);
     if (key) { $("#t-key").value = cleanHex(key); S.key = cleanHex(key); updateKey(); }
     if (counter && mode === "CTR") $("#t-ctr").value = counter;
@@ -397,16 +491,16 @@ App.pages.tool = (() => {
     const kind = Bytes.detect(text);
     const ctx = context(e.target);
     const short = text.length > 28 ? text.slice(0, 26).trim() + "…" : text;
-    const item = (icon, label, fn, sub) => el("button", { type: "button", role: "menuitem", onclick: () => { hide(); fn(); } },
-      el("span", { class: "ic" }, icon), el("span", {}, label, sub ? el("small", {}, sub) : null));
+    const item = (ic, label, fn, sub) => el("button", { type: "button", role: "menuitem", onclick: () => { hide(); fn(); } },
+      el("span", { class: "ctx-ic", html: icon(ic) }), el("span", {}, label, sub ? el("small", {}, sub) : null));
     menu.innerHTML = "";
     menu.append(el("div", { class: "ctx-head" }, `“${short}”`));
-    if (kind) menu.append(item("🔓", "Decrypt this", () => App.pages.tool.open(Object.assign({ operation: "decrypt", data: text }, ctx)),
+    if (kind) menu.append(item("unlock", "Decrypt this", () => App.pages.tool.open(Object.assign({ operation: "decrypt", data: text }, ctx)),
       ctx.mode ? `${ctx.mode} with this page's key` : `as ${kind === "hex" ? "hex" : "Base64"}, with the tool's key`));
-    menu.append(item("🔒", "Encrypt this", () => App.pages.tool.open({ operation: "encrypt", data: text })));
-    menu.append(item("📋", "Copy", () => copyText(text)));
+    menu.append(item("lock", "Encrypt this", () => App.pages.tool.open({ operation: "encrypt", data: text })));
+    menu.append(item("copy", "Copy", () => copyText(text)));
     if (e.target.id === "t-out" || e.target.id === "t-in") {
-      menu.append(item("🔍", "Explain step by step", () => $("#t-explain").click(), "on the Modes page"));
+      menu.append(item("search", "Explain step by step", () => $("#t-explain").click(), "on the Modes page"));
     }
     menu.hidden = false;
     const w = 260, h = menu.offsetHeight || 160;

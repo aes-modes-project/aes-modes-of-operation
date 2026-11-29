@@ -47,7 +47,10 @@ def test_every_route_answers():
         "/api/mode": {"mode": "OFB", "key": KEY, "data": "x"},
         "/api/bitflip": {"key": KEY, "message": "hello world"},
         "/api/image": {"mode": "ECB", "key": KEY, "pixels": "AAAA"},
+        "/api/file/encrypt": {"mode": "CBC", "key": KEY, "name": "a.txt", "data": "aGk="},
     }
+    _, enc = handle("POST", "/api/file/encrypt", bodies["/api/file/encrypt"])
+    bodies["/api/file/decrypt"] = {"key": KEY, "data": enc["data"]}
     for method, path in ROUTES:
         assert handle(method, path, bodies.get(path, {}))[0] == 200, path
 
@@ -90,8 +93,9 @@ def test_build_site(tmp_path):
     assert json.loads((out / "py" / "aesmodes" / "files.json").read_text()) == WEB_FILES
     for f in ["modes.py", "blocks.py", "ecb.py", "cbc.py", "cfb.py", "ofb.py", "ctr.py", "api.py"]:
         assert f in WEB_FILES
-    for f in ["index.html", "app.js", "worker.js", "style.css"]:      # the AES Encryptor site
-        assert (out / "encryptor" / f).exists()
+    assert "#tool" in (out / "encryptor" / "index.html").read_text()  # old Encryptor link redirects
+    assert (out / "sw.js").exists()                                    # installable app: service worker at the root
+    assert (out / "static" / "manifest.webmanifest").exists()
     html = (out / "index.html").read_text()
     assert 'src="/static' not in html and 'href="/static' not in html   # relative paths only
 

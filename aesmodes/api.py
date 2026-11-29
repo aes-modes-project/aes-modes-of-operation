@@ -20,6 +20,8 @@ Routes:
                           (dataFormat: text|hex to encrypt, hex|base64 to decrypt)
     POST /api/bitflip     error-propagation experiment    {key, message, messageFormat, counter, byte, bit}
     POST /api/image       encrypt image pixels            {mode, key, counter, pixels (base64)}
+    POST /api/file/encrypt  a whole file -> .aesm file    {mode, key, counter, name, data (base64)}
+    POST /api/file/decrypt  .aesm file -> the original    {key, data (base64)}
 """
 
 import base64
@@ -27,6 +29,7 @@ from typing import Callable, Dict, Tuple
 
 from . import __version__
 from . import explain as ex
+from . import filecrypt as fc
 from .padding import PaddingError, pad
 
 Response = Tuple[int, dict]
@@ -85,6 +88,44 @@ def _image(b: dict) -> dict:
     return {"pixels": base64.b64encode(out).decode("ascii")}
 
 
+MAX_FILE = 25 * 1024 * 1024        # 25 MB, the same limit as the page
+
+
+def _b64(b: dict, field: str = "data") -> bytes:
+    try:
+        return base64.b64decode(b.get(field, ""), validate=True)
+    except (ValueError, TypeError):
+        raise ValueError("The file could not be read.") from None
+
+
+def _file_encrypt(b: dict) -> dict:
+    """Encrypt a file into the self-describing .aesm format (filecrypt.py): it stores the
+    mode, key size, IV or counter and the file name, plus an HMAC tag against tampering."""
+    key = ex.parse_key(b.get("key", ""))
+    data = _b64(b)
+    if len(data) > MAX_FILE:
+        raise ValueError("Files up to 25 MB can be encrypted here.")
+    mode = b.get("mode", "CBC").upper()
+    counter = (b.get("counter") or "1") if mode == "CTR" else None
+    name = str(b.get("name", ""))[:200]
+    blob = fc.encrypt_container(data, mode=mode, hex_key=key.hex(), counter=counter, name=name)
+    return {"data": base64.b64encode(blob).decode("ascii"), "name": (name or "file") + ".aesm",
+            "inBytes": len(data), "outBytes": len(blob), "mode": mode, "keyBits": 8 * len(key)}
+
+
+def _file_decrypt(b: dict) -> dict:
+    key = ex.parse_key(b.get("key", ""))
+    blob = _b64(b)
+    if len(blob) > MAX_FILE + 4096:
+        raise ValueError("Files up to 25 MB can be decrypted here.")
+    plain, info = fc.decrypt_container(blob, hex_key=key.hex())
+    out = {"data": base64.b64encode(plain).decode("ascii"), "name": info["name"] or "decrypted-file",
+           "outBytes": len(plain), "mode": info["mode"], "keyBits": info["keyBits"]}
+    if info["mode"] == "CTR":
+        out["counter"] = info["iv"].hex()
+    return out
+
+
 ROUTES: Dict[Tuple[str, str], Callable[[dict], dict]] = {
     ("GET", "/api/version"): _version,
     ("GET", "/api/sbox"): _sbox,
@@ -93,6 +134,8 @@ ROUTES: Dict[Tuple[str, str], Callable[[dict], dict]] = {
     ("POST", "/api/mode"): _mode,
     ("POST", "/api/bitflip"): _bitflip,
     ("POST", "/api/image"): _image,
+    ("POST", "/api/file/encrypt"): _file_encrypt,
+    ("POST", "/api/file/decrypt"): _file_decrypt,
 }
 
 PADDING_MESSAGE = ("The padding is invalid after decryption. This usually means a wrong key, wrong "

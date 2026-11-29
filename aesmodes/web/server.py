@@ -25,6 +25,10 @@ def create_app() -> Flask:
     def index():
         return send_from_directory(STATIC, "index.html")
 
+    @app.get("/sw.js")                     # the service worker must live at the site root
+    def service_worker():
+        return send_from_directory(STATIC, "sw.js", mimetype="text/javascript")
+
     @app.route("/api/<path:route>", methods=["GET", "POST"])
     def api(route):
         body = request.get_json(force=True, silent=True) or {}

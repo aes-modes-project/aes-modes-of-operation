@@ -7,7 +7,8 @@ The result is a folder of plain files that any static web host can serve:
 
     _site/
     ├── index.html                 the learning app (same page as the local version)
-    ├── encryptor/                 the AES Encryptor website (files and messages)
+    ├── encryptor/                 forwards the old Encryptor link to Encrypt & Decrypt
+    ├── sw.js                      service worker: the site installs as an app and opens offline
     ├── static/                    css, js, KaTeX
     │   └── vendor/pyodide/        Python compiled to WebAssembly (Pyodide)
     └── py/aesmodes/*.py           the project's own Python code, run by the browser,
@@ -46,7 +47,7 @@ def build(out: Path, pyodide: Path) -> None:
     shutil.copytree(STATIC, out / "static")
     shutil.copy(STATIC / "index.html", out / "index.html")
     (out / "static" / "index.html").unlink()
-    shutil.copytree(ENCRYPTOR, out / "encryptor")     # the AES Encryptor website (/encryptor/)
+    shutil.copytree(ENCRYPTOR, out / "encryptor")     # old /encryptor/ link -> #tool
 
     py_out = out / "py" / "aesmodes"
     py_out.mkdir(parents=True)
@@ -63,6 +64,7 @@ def build(out: Path, pyodide: Path) -> None:
             raise SystemExit(f"Missing Pyodide file: {src}")
         shutil.copy(src, vendor / f)
 
+    shutil.copy(STATIC / "sw.js", out / "sw.js")     # service worker for the installable app (site root)
     (out / ".nojekyll").write_text("")      # serve files as they are (no Jekyll processing)
     total = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
     print(f"Built {out} ({total / 1e6:.1f} MB)")

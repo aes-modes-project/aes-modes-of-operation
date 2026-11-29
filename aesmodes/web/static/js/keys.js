@@ -53,7 +53,7 @@ App.pages.keys = (() => {
       }
     }
     if (!$("#keys-legend")) g.after(el("p", { id: "keys-legend", class: "pad-legend", style: { marginTop: "10px" }, html:
-        '<span><i style="background:#f6f4ee;border:1px solid #dcd8cc"></i>XOR only</span>' +
+        '<span><i style="background:var(--soft);border:1px solid var(--rule)"></i>XOR only</span>' +
         '<span><i style="background:var(--key-bg)"></i>uses RotWord, SubWord, Rcon</span>' +
         '<span><i style="background:var(--sub-bg)"></i>AES-256 extra SubWord</span>' +
         '<span><i style="background:var(--xor-bg)"></i>previous word</span>' +
@@ -68,7 +68,7 @@ App.pages.keys = (() => {
     })));
   const wop = (html) => el("div", { class: "wop", html: `<span class="ar">→</span>${html}` });
   const sym = (s) => el("div", { class: "op-symbol" }, s);
-  const PREV = ["#fbeaf0", "#993556"], BACK = ["#faeeda", "#854f0b"];
+  const PREV = ["var(--xor-bg)", "var(--xor)"], BACK = ["var(--ark-bg)", "var(--ark)"];
 
   function renderDetail() {
     const d = $("#keys-detail");
@@ -98,7 +98,7 @@ App.pages.keys = (() => {
           wordCol(w.prev, W(sel - 1), PREV),
           wop("RotWord"), wordCol(w.rot, "rotated"),
           wop("SubWord"), wordCol(w.sub, "S-box"),
-          sym("⊕"), wordCol(w.rcon, `Rcon<sub>${rc}</sub>`, ["#e6f1fb", "#185fa5"]),
+          sym("⊕"), wordCol(w.rcon, `Rcon<sub>${rc}</sub>`, ["var(--key-bg)", "var(--key)"]),
           sym("="), wordCol(w.temp, `<i>g</i>(${W(sel - 1)})`)),
         el("div", { class: "word-chain" },
           wordCol(w.temp, `<i>g</i>(${W(sel - 1)})`), sym("⊕"), wordCol(w.back, W(sel - nk), BACK), sym("="), wordCol(w.word, W(sel))),

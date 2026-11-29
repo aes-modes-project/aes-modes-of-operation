@@ -12,7 +12,7 @@ The app has two parts, for two kinds of visitors:
 |---|---|
 | For anyone who just wants to use AES. Pick a mode, use or generate a key, get the ciphertext. Copy/paste buttons, Hex/Base64, *Decrypt this*, right-click to decrypt, Ctrl+Enter. | For students. A numbered path: inside AES, key expansion, the five modes block by block, experiments, **advantages and disadvantages of each mode**, and a quiz. |
 
-To encrypt whole files there is also the **[AES Encryptor](https://aes-modes-project.github.io/aes-modes-of-operation/encryptor/)**.
+Messages **and files** (any type, up to 25 MB) are encrypted on the same page. The site has a **light and a dark theme**, and it can be **installed as an app** on iPhone, Android and desktop (it then opens full screen and works offline).
 
 No installation needed: both sites run the project's own Python code directly in your browser.
 
@@ -56,7 +56,7 @@ modes' advantages and disadvantages, and includes experiments such as the famous
 - [x] **Step 8 – Learning app**: AES step-by-step visualizer, key expansion, mode diagrams, experiments ([docs](docs/web-app.md))
 - [x] **Step 9 – AES-192 and AES-256**: all three key sizes in the core, all five modes and the learning app
 - [x] **Step 10 – Web version**: the learning app online on GitHub Pages, with tests run on every push
-- [x] **Step 11 – AES Encryptor**: a separate website that encrypts real files and messages with any mode and key size ([docs](docs/encryptor.md))
+- [x] **Step 11 – File encryption**: real files in any mode and key size, now part of Encrypt & Decrypt ([docs](docs/encryptor.md))
 - [x] **Step 12 – Instructor feedback**: one app with *Encrypt & Decrypt* (quick use) and *Learn AES* (pros and cons of each mode, quiz), usability helpers, all team members' work merged
 - [ ] **Step 13 – Report and presentation**: written report, live demo ([demo script](#live-demo-script)), video
 
@@ -64,7 +64,7 @@ modes' advantages and disadvantages, and includes experiments such as the famous
 
 | Member | Code they own | Tests and docs |
 |---|---|---|
-| **Nour Alkhatib** | AES core (`aes_core.py`, `fastaes.py`), padding, CTR (`ctr.py`), `modes.py`, the web app (Encrypt & Decrypt + Learn AES), the file Encryptor, integration | FIPS-197 / NIST tests, site tests, most of `docs/` |
+| **Nour Alkhatib** | AES core (`aes_core.py`, `fastaes.py`), padding, CTR (`ctr.py`), `modes.py`, the web app (Encrypt & Decrypt + Learn AES), file encryption, the installable app, integration | FIPS-197 / NIST tests, site tests, most of `docs/` |
 | **Christy Khaddaa** | ECB and CBC (`ecb.py`, `cbc.py`), with text input and all key sizes | `tests/test_christy_ecb_cbc.py` |
 | **Carla Doumit** | CFB and OFB (`cfb.py`, `ofb.py`, one shared loop per mode), the feedback values in the block diagrams, the first "Use AES" tab and its how-to guide | `tests/test_cfb_ofb.py` (50 tests), `docs/cfb-ofb-verification.md` |
 | **Andrew Sleiman** | The desktop app (`desktop.py`, Tkinter, all five modes) | `tests/test_andrew_ctr.py` |
@@ -97,7 +97,8 @@ aes-modes-of-operation/
 │       ├── static/            # the web app: index.html, css/, js/, vendor/katex/
 │       │   └── js/            # guide.js (facts about each mode, used everywhere), tool.js,
 │       │                      # aes.js, keys.js, modes.js, lab.js, compare.js, quiz.js, …
-│       └── encryptor/         # the file Encryptor: index.html, app.js, worker.js, style.css
+│       ├── static/sw.js, static/manifest.webmanifest, static/icons/   # installable app
+│       └── encryptor/         # forwards the old Encryptor link to the main page
 ├── tests/                     # 430+ tests, run on every push and pull request
 │   ├── test_aes_core.py       # FIPS-197 vectors + random cross-checks
 │   ├── test_padding.py
@@ -189,19 +190,16 @@ The **Encrypt & Decrypt** page (the home page) is the quick way in: no theory, j
 Every value is computed by the Python code in `aesmodes/`. The browser only draws. See
 [docs/web-app.md](docs/web-app.md) for how it works.
 
-## The AES Encryptor
+## Encrypting files
 
-A second website, built as an **application** of the five modes:
-**https://aes-modes-project.github.io/aes-modes-of-operation/encryptor/**
+On **Encrypt & Decrypt**, switch from *Message* to **File**, drop any file (up to 25 MB) and click
+Encrypt: you get `name.aesm`. To open it, choose *Decrypt*, drop the `.aesm` file and use the same key.
 
-- Encrypt a **message** (you get a text token to paste anywhere) or a **file** up to 25 MB (you get `name.aesm`).
-- Choose **ECB, CBC, CFB, OFB or CTR**, and **AES-128, 192 or 256**.
-- Use a **password** (stretched with PBKDF2-HMAC-SHA256) or a **hex key** (with a Generate button).
-- IV: all zeros as in the specification, or random. CTR: your own initial counter, or a random one.
-- Decrypting needs only the password or key: the mode, key size and IV/counter are stored in the file.
-- An HMAC-SHA256 tag detects a wrong password or any changed byte.
+- Any of **ECB, CBC, CFB, OFB or CTR**, and **AES-128, 192 or 256** (the key on the page).
+- The `.aesm` file stores the mode, key size, IV or counter and the original file name, so decrypting
+  needs only the key; an **HMAC-SHA256 tag** detects a wrong key or any changed byte.
 
-Everything happens in your browser: nothing is uploaded. The same format works on the command line:
+The same format works on the command line (with a password or a hex key):
 
 ```bash
 python -m aesmodes.filecrypt encrypt report.pdf --mode CTR --bits 256      # asks for a password

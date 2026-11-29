@@ -106,7 +106,7 @@ App.pages.modes = (() => {
     box.append(
       el("h2", { html: `<span class="secnum">3.1</span><span class="mode-chip m-${mode}" style="font-size:16px">${mode}</span> ${MODE_GUIDE[mode].name}` }),
       el("p", { html: i.what }),
-      el("div", { class: "formula", style: { background: "#f8f6f0", borderRadius: "6px", padding: "8px 12px", margin: "8px 0" } },
+      el("div", { class: "formula", style: { background: "var(--soft)", borderRadius: "6px", padding: "8px 12px", margin: "8px 0" } },
         el("div", {}, el("span", { class: "muted", style: { fontSize: "14px" } }, "encryption "), tex(i.enc)),
         el("div", {}, el("span", { class: "muted", style: { fontSize: "14px" } }, "decryption "), tex(i.dec))),
       el("p", { class: "why", html: i.why }),
@@ -150,7 +150,7 @@ App.pages.modes = (() => {
         b, el("small", {}, isCount ? "count" : printable ? ch : "")));
     });
     box.append(grid, el("div", { class: "pad-legend", html:
-      '<span><i style="background:var(--key-bg)"></i>message</span><span><i style="background:#efede6"></i>zero padding</span><span><i style="background:var(--ark)"></i>pad count</span>' }));
+      '<span><i style="background:var(--key-bg)"></i>message</span><span><i style="background:var(--soft2)"></i>zero padding</span><span><i style="background:var(--ark)"></i>pad count</span>' }));
   }
 
   /* ---------------------------------------------------------------- chain diagram (SVG) */
@@ -176,7 +176,7 @@ App.pages.modes = (() => {
     const svg = svgEl("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}` });
     svg.style.setProperty("--modecolor", getComputedStyle(document.documentElement).getPropertyValue(`--${mode}`));
     const defs = svgEl("defs");
-    defs.innerHTML = `<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8f8b7e"/></marker>
+    defs.innerHTML = `<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)" style="fill:var(--muted)"/></marker>
       <marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--${mode})"/></marker>`;
     svg.append(defs);
 
