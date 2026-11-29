@@ -4,30 +4,89 @@
 App.pages.keys = (() => {
   let words = null;
   let sel = 4;
+  /* the player: walks through the words one by one, like a slideshow */
+  const P = { on: false, building: false, timer: null, speed: 1 };
+  const SPEEDS = { slow: 1.7, normal: 1, fast: 0.45 };
 
   function init() {
     bindKeyInput($("#keys-key"), () => run());
-    $("#keys-run").addEventListener("click", run);
-    $("#keys-key").addEventListener("keydown", (e) => { if (e.key === "Enter") run(); });
+    $("#keys-run").addEventListener("click", () => run(true));
+    $("#keys-key").addEventListener("keydown", (e) => { if (e.key === "Enter") run(true); });
+    addEventListener("keydown", (e) => {
+      if (location.hash !== "#keys" || !words || /input|textarea/i.test(document.activeElement.tagName)) return;
+      if (e.key === "ArrowRight") { e.preventDefault(); stop(); go(sel + 1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); stop(); go(sel - 1); }
+      else if (e.key === " ") { e.preventDefault(); P.on ? stop() : play(); }
+    });
   }
 
-  async function run() {
+  /* ---------------------------------------------------------------- player */
+  function go(i) {
+    if (!words) return;
+    sel = Math.max(0, Math.min(words.length - 1, i));
+    renderGrid(); renderDetail(); renderPlayer();
+    const box = $(`#keys-grid .kw[title="w${sel}"]`);
+    if (box && innerWidth > 900) box.scrollIntoView({ block: "nearest" });
+  }
+  function delay() {
+    const w = words[sel];
+    return (w.kind === "g" || w.kind === "h" ? 4200 : 2000) * P.speed;
+  }
+  function tick() {
+    if (!P.on) return;
+    if (location.hash !== "#keys") { stop(); return; }   // left the page
+    if (sel >= words.length - 1) { stop(); P.building = false; renderGrid(); renderPlayer(); return; }
+    go(sel + 1);
+    P.timer = setTimeout(tick, delay());
+  }
+  function play() {
+    if (!words) return;
+    if (sel >= words.length - 1) { sel = words[0].nk; P.building = true; go(sel); }
+    P.on = true; renderPlayer();
+    clearTimeout(P.timer); P.timer = setTimeout(tick, delay());
+  }
+  function stop() { P.on = false; clearTimeout(P.timer); renderPlayer(); }
+  function renderPlayer() {
+    let bar = $("#keys-player");
+    if (!bar) {
+      const b = (id, label, title, fn) => el("button", { type: "button", class: "btn small", id, title, html: label, onclick: fn });
+      const speed = el("div", { class: "seg small", id: "keys-speed" },
+        ["slow", "normal", "fast"].map((v) => el("button", { type: "button", "data-v": v, class: v === "normal" ? "on" : "",
+          onclick: (e) => { P.speed = SPEEDS[v]; $$("#keys-speed button").forEach((x) => x.classList.toggle("on", x === e.currentTarget)); } }, v)));
+      bar = el("div", { id: "keys-player", class: "keys-player" },
+        b("kp-first", "⏮", "First computed word", () => { stop(); P.building = true; go(words[0].nk); }),
+        b("kp-prev", "◀", "Previous word (←)", () => { stop(); go(sel - 1); }),
+        b("kp-play", "", "Play / pause (space)", () => (P.on ? stop() : play())),
+        b("kp-next", "▶", "Next word (→)", () => { stop(); go(sel + 1); }),
+        b("kp-last", "⏭", "Last word", () => { stop(); P.building = false; go(words.length - 1); }),
+        el("span", { id: "kp-pos", class: "muted" }), speed);
+      $("#page-keys .keys-layout").before(bar);
+    }
+    $("#kp-play").innerHTML = P.on ? "❚❚ Pause" : "▶ Play";
+    $("#kp-play").classList.toggle("primary", !P.on);
+    if (words) $("#kp-pos").innerHTML = `<b>w<sub>${sel}</sub></b> of ${words.length - 1} · round key K<sub>${Math.floor(sel / 4)}</sub>`;
+  }
+
+  async function run(autoplay = false) {
     App.setKey($("#keys-key").value); syncKeyInputs();
     showError("keys-error", null);
     try { words = (await api("/api/keys", { key: App.state.key })).keyExpansion; }
     catch (err) { showError("keys-error", err); return; }
     const nk = words[0].nk;
-    if (sel >= words.length || sel < nk) sel = nk;      // first computed word
+    if (autoplay) { stop(); sel = nk; P.building = true; }
+    else if (sel >= words.length || sel < nk) sel = nk;   // first computed word
     renderLead();
     renderGrid();
     renderDetail();
+    renderPlayer();
+    if (autoplay) play();
   }
 
   function renderLead() {
     const nk = words[0].nk, n = words.length, nr = n / 4 - 1, bits = nk * 32;
     $("#keys-count").textContent = n;
     $("#keys-lead").innerHTML =
-      `Your ${bits}-bit key grows into <b>${nr + 1} round keys</b>, one for each round. Click any word to see how it is made.`;
+      `Your ${bits}-bit key grows into <b>${nr + 1} round keys</b>, one for each round. Press <b>▶ Play</b> to watch it word by word, or click any word.`;
   }
 
   function renderGrid() {
@@ -40,11 +99,12 @@ App.pages.keys = (() => {
         const i = 4 * r + j, wd = words[i];
         let cls = "kw" + (wd.kind === "g" ? " g" : wd.kind === "h" ? " h" : "");
         if (i === sel) cls += " sel";
+        if (P.building && i > sel) cls += " future";          // not computed yet while the player builds it
         if (sel >= nk && i === sel - 1) cls += " src1";
         if (sel >= nk && i === sel - nk) cls += " src2";
-        const box = el("div", { class: cls, title: `w${i}` }, wd.word,
+        const box = el("div", { class: cls, title: `w${i}` }, P.building && i > sel ? "········" : wd.word,
           el("small", {}, wd.kind === "key" ? `w${i} · key` : `w${i}`));
-        box.addEventListener("click", () => { sel = i; renderGrid(); renderDetail(); });
+        box.addEventListener("click", () => { stop(); P.building = false; sel = i; renderGrid(); renderDetail(); renderPlayer(); });
         g.append(box);
       }
     }

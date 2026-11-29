@@ -1039,3 +1039,13 @@ body[data-group="welcome"] #py-loading { display: none !important; }
 .as-srcchip:hover { border-color: var(--accent); color: var(--accent); }
 .as-note { display: block; margin-top: 8px; font-size: 12px; color: var(--muted); }
 .as-ai-sub { flex-basis: 100%; font-size: 12px; color: var(--muted); }
+
+/* Key expansion player */
+.keys-player { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; padding: 8px 10px;
+  background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; }
+.keys-player .btn.small { min-width: 38px; }
+.keys-player #kp-pos { margin: 0 6px; font-size: 14px; }
+.keys-player .seg { margin-left: auto; }
+.kw.future { opacity: .22; }
+.kw.sel { animation: kwpop .35s ease; }
+@keyframes kwpop { from { transform: scale(.92); } to { transform: scale(1); } }

@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here, one entry per development step.
 
+## [0.18.1] – Key expansion player
+### Added
+- **Key expansion → Play**: pressing *Expand key* walks through the words one by one (w4 onward),
+  building the schedule while you watch: words not computed yet stay hidden, the g words get more
+  time, and the detail panel shows how each word is made. First / previous / play-pause / next /
+  last buttons, ← → and space keys, and slow / normal / fast speeds.
+
 ## [0.18.0] – AI answers: a real RAG chatbot
 ### Added
 - **AI answers** in the AES Assistant: Qwen3 (1.7B or 0.6B) runs in the browser with WebLLM and

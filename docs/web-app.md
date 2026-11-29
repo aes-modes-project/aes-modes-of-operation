@@ -122,7 +122,7 @@ InvSubBytes (the inverse S-box), AddRoundKey with the round keys in reverse orde
 | ![How AES works with your input](images/aes-yours.png) | ![SubBytes](images/aes-subbytes.png) | ![MixColumns](images/aes-mixcolumns.png) |
 
 ### 2 · Key expansion
-All 44, 52 or 60 words of the key schedule. Click a word to see how it was made: RotWord → SubWord →
+All 44, 52 or 60 words of the key schedule. *Expand key* plays them one by one (pause, step with ← →, or click any word) and shows how each was made: RotWord → SubWord →
 ⊕ Rcon every N<sub>k</sub> words, the extra SubWord of AES-256, or the plain XOR with the word
 N<sub>k</sub> places back.
 
