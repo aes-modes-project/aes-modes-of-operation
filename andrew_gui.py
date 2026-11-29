@@ -15,7 +15,7 @@ DEFAULT_COUNTER = '00000000000000000000000000000001'
 class AESModesGUI(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title('AES-128 Modes Explorer | Andrew — CTR & GUI')
+        self.title('AES Modes Explorer | Andrew — CTR & GUI')
         self.geometry('900x730')
         self.minsize(720, 620)
         self.configure(bg='#101828')
@@ -37,7 +37,7 @@ class AESModesGUI(tk.Tk):
         style.configure('TCombobox', padding=5)
         main = ttk.Frame(self, padding=24)
         main.pack(fill='both', expand=True)
-        ttk.Label(main, text='AES-128 Modes Explorer', style='Header.TLabel').pack(anchor='w')
+        ttk.Label(main, text='AES Modes Explorer', style='Header.TLabel').pack(anchor='w')
         ttk.Label(main, text='Educational demo · AES is implemented by the team’s Python package', style='Hint.TLabel').pack(anchor='w', pady=(4, 18))
 
         options = ttk.Frame(main)
@@ -48,7 +48,7 @@ class AESModesGUI(tk.Tk):
         mode_select.bind('<<ComboboxSelected>>', lambda _: self._update_counter())
         ttk.Label(options, text='Operation').grid(row=0, column=2, sticky='w', pady=5)
         ttk.Combobox(options, textvariable=self.operation, values=('Encrypt', 'Decrypt'), state='readonly', width=14).grid(row=0, column=3, sticky='w', padx=12, pady=5)
-        ttk.Label(options, text='AES-128 key (32 hexadecimal characters)').grid(row=1, column=0, columnspan=4, sticky='w', pady=(14, 4))
+        ttk.Label(options, text='AES key: 32, 48 or 64 hex characters (AES-128 / 192 / 256)').grid(row=1, column=0, columnspan=4, sticky='w', pady=(14, 4))
         ttk.Entry(options, textvariable=self.key, width=56).grid(row=2, column=0, columnspan=4, sticky='ew', pady=(0, 10))
         ttk.Label(options, text='Initial CTR counter (up to 32 hexadecimal characters)').grid(row=3, column=0, columnspan=4, sticky='w', pady=(8, 4))
         self.counter_entry = ttk.Entry(options, textvariable=self.counter, width=56)
@@ -76,8 +76,8 @@ class AESModesGUI(tk.Tk):
     def run_operation(self):
         try:
             key_hex = self.key.get().strip()
-            if len(key_hex) != 32:
-                raise ValueError('AES-128 requires a 32-character hexadecimal key (16 bytes).')
+            if len(key_hex) not in (32, 48, 64):
+                raise ValueError('The key must be 32, 48 or 64 hex characters (AES-128, AES-192 or AES-256).')
             key = bytes.fromhex(key_hex)
             mode = self.mode.get()
             operation = self.operation.get()
