@@ -47,7 +47,7 @@ def test_invalid_base64_gives_a_clear_error():
 
 def test_index_has_use_and_learn_parts():
     html = (STATIC / "index.html").read_text(encoding="utf-8")
-    for page in ["tool", "home", "aes", "keys", "modes", "lab", "compare", "quiz"]:
+    for page in ["tool", "home", "aes", "keys", "modes", "lab", "compare", "quiz", "resources"]:
         assert f'id="page-{page}"' in html
     for js in re.findall(r'src="static/js/([\w.]+)"', html):
         assert (STATIC / "js" / js).exists(), js

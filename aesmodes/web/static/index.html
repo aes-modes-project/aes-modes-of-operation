@@ -37,6 +37,7 @@
     <span class="brand-mark">AES</span>
     <span class="brand-text">Modes of Operation<small>EECE 455/632 · Project 8</small></span>
   </a>
+  <button class="back-btn" id="back-btn" type="button" hidden>← Back</button>
   <nav class="primary-nav" aria-label="Main">
     <a href="#tool" data-group="use"><span class="pn-ic">🔒</span>Encrypt &amp; Decrypt</a>
     <a href="#home" data-group="learn"><span class="pn-ic">📘</span>Learn AES</a>
@@ -44,13 +45,14 @@
   <a class="nav-out" href="https://aes-modes-project.github.io/aes-modes-of-operation/encryptor/" target="_blank" rel="noopener" title="Encrypt whole files (opens the AES Encryptor)">Encrypt a file ↗</a>
 </header>
 <nav class="subnav nav" id="subnav" aria-label="Learn AES">
-  <a href="#home" data-page="home">Start here</a>
-  <a href="#aes" data-page="aes"><span class="num">1</span>Inside AES</a>
+  <a href="#home" data-page="home">Overview</a>
+  <a href="#aes" data-page="aes"><span class="num">1</span>How AES works</a>
   <a href="#keys" data-page="keys"><span class="num">2</span>Key expansion</a>
   <a href="#modes" data-page="modes"><span class="num">3</span>Modes of operation</a>
   <a href="#lab" data-page="lab"><span class="num">4</span>Experiments</a>
   <a href="#compare" data-page="compare"><span class="num">5</span>Compare modes</a>
   <a href="#quiz" data-page="quiz"><span class="num">6</span>Quiz</a>
+  <a href="#resources" data-page="resources"><span class="num">7</span>Videos &amp; courses</a>
 </nav>
 
 <main>
@@ -85,6 +87,7 @@
       <div class="t-mini">
         <span class="t-status" id="t-key-status"></span>
         <span class="t-mini-btns">
+          <button class="link-btn" id="t-key-example" type="button" title="The NIST test key 2b7e15…, handy for demos">Example key</button>
           <button class="link-btn" id="t-key-copy" type="button">Copy</button>
           <button class="link-btn" id="t-key-paste" type="button">Paste</button>
           <button class="link-btn" id="t-key-show" type="button">Hide</button>
@@ -124,6 +127,8 @@
         <button class="go" id="t-run">🔒 Encrypt</button>
         <button class="btn" id="t-swap" type="button" title="Switch between encrypt and decrypt (uses the result as the new input)">⇅ Swap</button>
       </div>
+      <label class="t-auto"><input type="checkbox" id="t-auto"> Auto copy &amp; paste
+        <span class="t-small">· results go to your clipboard, and Decrypt pastes a copied ciphertext</span></label>
       <p class="error" id="t-error" hidden></p>
 
       <div class="t-out" id="t-out-wrap" hidden>
@@ -153,104 +158,83 @@
     </ol>
   </details>
 
-  <div class="tool-tips">
-    <div><b>Right-click to decrypt</b><p>Select a ciphertext anywhere on this site, right-click, and choose <i>Decrypt this</i>.</p></div>
-    <div><b>Keyboard</b><p><kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>⌘</kbd>+<kbd>↵</kbd> on Mac) runs encrypt or decrypt.</p></div>
-    <div><b>Which mode?</b><p>Not sure which mode to pick? <a href="#compare">Compare the five modes</a> and see the pros and cons of each.</p></div>
-    <div><b>Educational use</b><p>Our own from-scratch AES, with a fixed zero IV per the spec. Don't protect real secrets with it.</p></div>
-  </div>
+  <p class="tool-tips-line">
+    <span>🖱️ Select a ciphertext, <b>right-click → Decrypt this</b></span>
+    <span>⌨️ <kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs it</span>
+    <span>⚖️ Not sure which mode? <a href="#compare">Compare them</a></span>
+    <span>🎓 Educational use only</span>
+  </p>
 </section>
 
 <!-- =============================================================== HOME -->
 <section class="page" id="page-home">
-  <div class="hero">
-    <p class="kicker">An interactive companion to the Advanced Encryption Standard</p>
-    <h1>See how AES turns 16 bytes of plaintext into ciphertext, and how the five modes of operation encrypt whole messages.</h1>
-    <p class="lead">Every value on these pages is computed live by this project's own from-scratch
-      AES implementation for 128-, 192- and 256-bit keys (<code>aesmodes/aes_core.py</code>) and modes
-      (<code>aesmodes/modes.py</code>). Nothing comes from an external crypto library.</p>
+  <div class="learn-hero">
+    <h1>Learn AES</h1>
+    <p class="lead">Watch AES encrypt a block step by step, then see how the five modes protect whole messages.</p>
+    <a class="btn primary big" href="#aes">Start learning →</a>
   </div>
 
-  <div class="path-note"><b>How to use this site.</b> Just want to encrypt something? Use
-    <a href="#tool">Encrypt &amp; Decrypt</a>. Want to understand it? Follow pages 1 → 6 in order:
-    each builds on the previous one and ends with a quiz.</div>
-
-  <div class="cards4">
-    <a class="card-link" href="#aes"><span class="num big">1</span><h3>Inside AES</h3>
-      <p>Watch one block go through the 10 rounds: SubBytes, ShiftRows, MixColumns and AddRoundKey, each one animated and explained.</p></a>
-    <a class="card-link" href="#keys"><span class="num big">2</span><h3>Key expansion</h3>
-      <p>See how a 128-, 192- or 256-bit key grows into 44, 52 or 60 words, one round key per round, with RotWord, SubWord and Rcon.</p></a>
-    <a class="card-link" href="#modes"><span class="num big">3</span><h3>Modes of operation</h3>
-      <p>Encrypt a real message in ECB, CBC, CFB, OFB and CTR and follow every block through the chaining diagram.</p></a>
-    <a class="card-link" href="#lab"><span class="num big">4</span><h3>Experiments</h3>
-      <p>Encrypt a picture to see why ECB leaks patterns, and flip a single bit to see how errors spread in each mode.</p></a>
-    <a class="card-link" href="#compare"><span class="num big">5</span><h3>Compare modes</h3>
-      <p>Advantages and disadvantages of each mode, when to use which, and a helper that picks a mode for your needs.</p></a>
-    <a class="card-link" href="#quiz"><span class="num big">6</span><h3>Quiz</h3>
-      <p>Twelve questions with explanations to check what you learned.</p></a>
+  <div class="lesson-grid">
+    <a class="lesson" href="#aes"><span class="l-ic">🔬</span><span class="l-n">1</span><h3>How AES works</h3><p>One block through every round</p></a>
+    <a class="lesson" href="#keys"><span class="l-ic">🔑</span><span class="l-n">2</span><h3>Key expansion</h3><p>One key becomes a key per round</p></a>
+    <a class="lesson" href="#modes"><span class="l-ic">🔗</span><span class="l-n">3</span><h3>Modes of operation</h3><p>Encrypt a message block by block</p></a>
+    <a class="lesson" href="#lab"><span class="l-ic">🧪</span><span class="l-n">4</span><h3>Experiments</h3><p>Why ECB leaks a picture</p></a>
+    <a class="lesson" href="#compare"><span class="l-ic">⚖️</span><span class="l-n">5</span><h3>Compare modes</h3><p>Pros and cons of each mode</p></a>
+    <a class="lesson" href="#quiz"><span class="l-ic">✅</span><span class="l-n">6</span><h3>Quiz</h3><p>Twelve quick questions</p></a>
+    <a class="lesson" href="#resources"><span class="l-ic">🎬</span><span class="l-n">7</span><h3>Videos &amp; courses</h3><p>Keep learning</p></a>
   </div>
+
+  <article class="paper what-aes">
+    <div>
+      <h2>What AES does</h2>
+      <p>AES scrambles a <b>16-byte block</b> with a secret key by repeating four simple steps, round after round.</p>
+      <ul class="op-legend">
+        <li><span class="op-tag op-sub">SubBytes</span> swaps every byte for another one</li>
+        <li><span class="op-tag op-shift">ShiftRows</span> slides each row to the left</li>
+        <li><span class="op-tag op-mix">MixColumns</span> mixes the bytes of each column</li>
+        <li><span class="op-tag op-ark">AddRoundKey</span> mixes in the key</li>
+      </ul>
+      <h3 class="small-h">Longer key, more rounds</h3>
+      <div class="key-sizes">
+        <div><b>AES-128</b><span>10 rounds</span></div>
+        <div><b>AES-192</b><span>12 rounds</span></div>
+        <div><b>AES-256</b><span>14 rounds</span></div>
+      </div>
+    </div>
+    <figure class="rounds-fig" id="home-rounds" aria-label="The AES rounds, from plaintext to ciphertext"></figure>
+  </article>
 
   <div class="two-col">
     <article class="paper">
-      <h2><span class="secnum">§1</span>What AES does</h2>
-      <p>AES is a <em>block cipher</em>: it takes exactly <strong>16 bytes</strong> (128 bits) of
-        plaintext and a key, and produces 16 bytes of ciphertext. The bytes are arranged in a
-        4&thinsp;×&thinsp;4 grid called the <em>state</em>, and the same four operations are applied
-        round after round:</p>
-      <div id="home-rounds" class="round-diagram"></div>
-      <p>The block is always 128 bits. The key can have three lengths, and a longer key means more rounds:</p>
-      <table class="booktabs sizes-table">
-        <thead><tr><th>variant</th><th class="c">key</th><th class="c">rounds <i>N</i><sub>r</sub></th><th class="c">key words</th></tr></thead>
-        <tbody>
-          <tr><td>AES-128</td><td class="c">16 bytes</td><td class="c">10</td><td class="c">44</td></tr>
-          <tr><td>AES-192</td><td class="c">24 bytes</td><td class="c">12</td><td class="c">52</td></tr>
-          <tr><td>AES-256</td><td class="c">32 bytes</td><td class="c">14</td><td class="c">60</td></tr>
-        </tbody>
-      </table>
-      <p>Each operation has a job. <span class="op-tag op-sub">SubBytes</span> adds
-        <em>confusion</em>, meaning a non-linear relation between key and ciphertext.
-        <span class="op-tag op-shift">ShiftRows</span> and <span class="op-tag op-mix">MixColumns</span>
-        add <em>diffusion</em>, spreading every input bit over the whole block.
-        <span class="op-tag op-ark">AddRoundKey</span> mixes in the secret key.</p>
+      <h2>Why we need modes</h2>
+      <p>Real messages are longer than 16 bytes. A <em>mode of operation</em> decides how the blocks are linked:</p>
+      <ul class="modes-list">
+        <li><b class="mode-chip m-ECB">ECB</b> each block on its own</li>
+        <li><b class="mode-chip m-CBC">CBC</b> chained to the previous block</li>
+        <li><b class="mode-chip m-CFB">CFB</b> encrypts the previous ciphertext</li>
+        <li><b class="mode-chip m-OFB">OFB</b> builds a keystream from its own output</li>
+        <li><b class="mode-chip m-CTR">CTR</b> encrypts a counter</li>
+      </ul>
     </article>
     <article class="paper">
-      <h2><span class="secnum">§2</span>Why we need modes</h2>
-      <p>A real message is longer than 16 bytes. A <em>mode of operation</em> is the recipe for
-        cutting a message into blocks and connecting them:</p>
-      <ul class="modes-list">
-        <li><b class="mode-chip m-ECB">ECB</b> encrypts every block separately</li>
-        <li><b class="mode-chip m-CBC">CBC</b> XORs each block with the previous ciphertext first</li>
-        <li><b class="mode-chip m-CFB">CFB</b> encrypts the previous ciphertext and XORs the result</li>
-        <li><b class="mode-chip m-OFB">OFB</b> keeps encrypting its own output to make a keystream</li>
-        <li><b class="mode-chip m-CTR">CTR</b> encrypts a counter to make a keystream</li>
-      </ul>
-      <blockquote class="spec"><b>Project specification.</b> Implement AES in 5 modes: ECB, CBC, CFB,
-        OFB, and Counter mode where the user will set the initial counter value (padding of last block
-        should be done with zeroes along with count of pad size; Initial vectors should be set to
-        zeroes).</blockquote>
+      <h2>Key terms</h2>
+      <dl class="glossary compact">
+        <div><dt>Block</dt><dd>16 bytes, what AES encrypts at once</dd></div>
+        <div><dt>Key</dt><dd>the secret: 128, 192 or 256 bits</dd></div>
+        <div><dt>State</dt><dd>the block as a 4 × 4 grid of bytes</dd></div>
+        <div><dt>XOR ⊕</dt><dd>bit-by-bit “exclusive or”; doing it twice undoes it</dd></div>
+        <div><dt>IV</dt><dd>starting value for chaining (zero in this project)</dd></div>
+        <div><dt>Counter</dt><dd>what CTR encrypts; you choose where it starts</dd></div>
+        <div><dt>Padding</dt><dd>bytes added so the message fills whole blocks</dd></div>
+      </dl>
     </article>
   </div>
-  <article class="paper">
-    <h2><span class="secnum">§3</span>Key terms</h2>
-    <dl class="glossary">
-      <div><dt>Block</dt><dd>The 16 bytes (128 bits) AES encrypts at once.</dd></div>
-      <div><dt>Key <i>K</i></dt><dd>The secret: 128, 192 or 256 bits. The same key encrypts and decrypts (symmetric cipher).</dd></div>
-      <div><dt>Round key</dt><dd>A 16-byte key derived from <i>K</i> for each round by the key expansion.</dd></div>
-      <div><dt>State</dt><dd>The 4&thinsp;×&thinsp;4 grid of bytes that AES transforms round by round.</dd></div>
-      <div><dt>XOR (⊕)</dt><dd>Bitwise “exclusive or”. XORing the same value twice cancels it, which is why the stream modes can decrypt.</dd></div>
-      <div><dt>IV</dt><dd>Initial vector: the starting value for chaining in CBC, CFB and OFB. Zero in this project; random in real use.</dd></div>
-      <div><dt>Counter <i>T</i></dt><dd>The value CTR encrypts for each block: <i>T</i><sub>1</sub>, <i>T</i><sub>1</sub>+1, … You choose <i>T</i><sub>1</sub>.</dd></div>
-      <div><dt>Keystream</dt><dd>AES output that is XORed with the data (CFB, OFB, CTR). It must never repeat under the same key.</dd></div>
-      <div><dt>Padding</dt><dd>Bytes added so the message fills whole blocks. Here: zero bytes plus one byte with the pad count.</dd></div>
-      <div><dt>Confusion / diffusion</dt><dd>Hiding the key–ciphertext relation (SubBytes) and spreading each bit over the block (ShiftRows, MixColumns).</dd></div>
-    </dl>
-  </article>
 </section>
 
 <!-- =============================================================== AES -->
 <section class="page" id="page-aes">
   <div class="page-head">
-    <h1><span class="secnum">1</span>Inside AES</h1>
+    <h1><span class="secnum">1</span>How AES works</h1>
     <p class="lead">Encrypt one 16-byte block with a 128-, 192- or 256-bit key and step through every
       intermediate state (<span id="aes-nsteps">41</span> for this key). Use the buttons, the timeline
       or your keyboard's <kbd>←</kbd> <kbd>→</kbd> keys.</p>
@@ -412,7 +396,6 @@
     <div id="iv-table"></div>
   </div>
 
-  <p class="next-hint">Next: <a href="#compare">5 · Compare the modes →</a></p>
 </section>
 
 <!-- =============================================================== COMPARE -->
@@ -448,7 +431,6 @@
       The project's <a href="https://aes-modes-project.github.io/aes-modes-of-operation/encryptor/" target="_blank" rel="noopener">AES Encryptor</a>
       adds an HMAC-SHA256 tag for the same reason.</p>
   </div>
-  <p class="next-hint">Next: <a href="#quiz">6 · Test yourself →</a></p>
 </section>
 
 <!-- =============================================================== QUIZ -->
@@ -460,6 +442,53 @@
   <div class="quiz-progress paper"><div class="qp-bar"><i id="quiz-bar"></i></div><span id="quiz-score"></span>
     <button class="btn small" id="quiz-reset" type="button">Start over</button></div>
   <ol class="quiz" id="quiz-list"></ol>
+</section>
+
+<!-- =============================================================== RESOURCES -->
+<section class="page" id="page-resources">
+  <div class="page-head">
+    <h1><span class="secnum">7</span>Videos &amp; courses</h1>
+    <p class="lead">Hand-picked material to go further. Links open in a new tab.</p>
+  </div>
+
+  <h2 class="res-h">🎬 Videos</h2>
+  <div class="res-grid">
+    <a class="res video" href="https://www.youtube.com/watch?v=O4xNJsjtN6E" target="_blank" rel="noopener">
+      <img src="https://i.ytimg.com/vi/O4xNJsjtN6E/mqdefault.jpg" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+      <div><b>AES Explained</b><span>Computerphile · 14 min</span><p>Dr Mike Pound walks through the rounds of AES.</p></div></a>
+    <a class="res video" href="https://www.youtube.com/watch?v=Rk0NIQfEXBA" target="_blank" rel="noopener">
+      <img src="https://i.ytimg.com/vi/Rk0NIQfEXBA/mqdefault.jpg" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+      <div><b>Modes of Operation</b><span>Computerphile · 14 min</span><p>ECB, CBC and CTR, and why ECB is a bad idea.</p></div></a>
+    <a class="res" href="https://www.youtube.com/channel/UC1usFRN4LCMcfIV7UjHNuQg" target="_blank" rel="noopener">
+      <span class="res-ic">🎓</span>
+      <div><b>Introduction to Cryptography</b><span>Christof Paar · full university lectures</span><p>Lecture 8 covers AES and lecture 9 the modes of operation.</p></div></a>
+  </div>
+
+  <h2 class="res-h">📚 Online courses</h2>
+  <div class="res-grid">
+    <a class="res" href="https://www.coursera.org/learn/crypto" target="_blank" rel="noopener">
+      <span class="res-ic">🏛️</span>
+      <div><b>Cryptography I</b><span>Stanford · Dan Boneh · Coursera</span><p>The classic course: block ciphers, AES, modes and authenticated encryption.</p></div></a>
+    <a class="res" href="https://www.coursera.org/specializations/applied-crypto" target="_blank" rel="noopener">
+      <span class="res-ic">🏛️</span>
+      <div><b>Applied Cryptography</b><span>University of Colorado · Coursera</span><p>Four courses, including one on symmetric cryptography and AES.</p></div></a>
+  </div>
+
+  <h2 class="res-h">📖 Read</h2>
+  <div class="res-grid">
+    <a class="res" href="https://www.moserware.com/2009/09/stick-figure-guide-to-advanced.html" target="_blank" rel="noopener">
+      <span class="res-ic">✏️</span>
+      <div><b>A Stick Figure Guide to AES</b><span>Jeff Moser</span><p>AES explained as a comic, from history to the maths.</p></div></a>
+    <a class="res" href="https://www.crypto-textbook.com/" target="_blank" rel="noopener">
+      <span class="res-ic">📘</span>
+      <div><b>Understanding Cryptography</b><span>Paar &amp; Pelzl · textbook</span><p>Chapter 4 is AES and chapter 5 the modes, with slides.</p></div></a>
+    <a class="res" href="https://csrc.nist.gov/pubs/fips/197/final" target="_blank" rel="noopener">
+      <span class="res-ic">📜</span>
+      <div><b>FIPS-197: the AES standard</b><span>NIST</span><p>The official definition, with the test values this project is checked against.</p></div></a>
+    <a class="res" href="https://csrc.nist.gov/pubs/sp/800/38/a/final" target="_blank" rel="noopener">
+      <span class="res-ic">📜</span>
+      <div><b>SP 800-38A: modes of operation</b><span>NIST</span><p>The official ECB, CBC, CFB, OFB and CTR, with test vectors.</p></div></a>
+  </div>
 </section>
 
 </main>

@@ -166,12 +166,13 @@ There are two ways to open it, and both run the same code:
 
 | Section | What it teaches |
 |---|---|
-| **1 · Inside AES** | Step through every state of one block (41, 49 or 57 for AES-128/192/256): S-box lookup, animated ShiftRows, MixColumns matrix maths in GF(2⁸), bit-level AddRoundKey |
+| **1 · How AES works** | Step through every state of one block (41, 49 or 57 for AES-128/192/256): S-box lookup, animated ShiftRows, MixColumns matrix maths in GF(2⁸), bit-level AddRoundKey |
 | **2 · Key expansion** | How each of the 44, 52 or 60 key words is built (RotWord, SubWord, Rcon, and AES-256's extra SubWord) |
 | **3 · Modes of operation** | Encrypt or decrypt any message; see the padding byte by byte and a block diagram with every real value |
 | **4 · Experiments** | The ECB picture, flipping one ciphertext bit, what a zero IV leaks |
 | **5 · Compare modes** | Advantages and disadvantages of each mode, when to use it, a "which mode fits my needs?" helper, the properties table |
 | **6 · Quiz** | 12 questions with explanations and links back to the right page |
+| **7 · Videos & courses** | Recommended videos (Computerphile, Christof Paar), Coursera courses (Stanford, Colorado) and reading (NIST standards, textbooks) |
 
 The **Encrypt & Decrypt** page (the home page) is the quick way in: no theory, just encrypt.
 
@@ -273,7 +274,7 @@ For the presentation (about 4 minutes). Start the app with `python -m aesmodes.w
 3. Click **Generate** again and decrypt: show the clear error with a wrong key.
 4. Select the ciphertext, **right-click → Decrypt this**.
 5. Switch to **CTR**, set the initial counter with 🎲, encrypt, and show that the receiver needs the same counter.
-6. Click **🔍 Explain step by step**: the same message on *Learn › Modes*, block by block; open one block in *Inside AES*.
+6. Click **🔍 Explain step by step**: the same message on *Learn › Modes*, block by block; open one block in *How AES works*.
 7. **Experiments:** the ECB picture, then flip one bit and compare error propagation across the modes.
 8. **Compare modes:** tick "parallel" and "no error spread" in the helper; CTR is the answer.
 9. Finish with two quiz questions.

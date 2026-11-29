@@ -33,7 +33,7 @@ const Bytes = {
   utf8Len: (s) => new TextEncoder().encode(s).length,
 };
 
-async function copyText(text, btn) {
+async function copyText(text, btn, message) {
   try { await navigator.clipboard.writeText(text); }
   catch (e) {                                   // older browsers / insecure context
     const t = el("textarea", { style: { position: "fixed", opacity: 0 } }); t.value = text;
@@ -44,7 +44,7 @@ async function copyText(text, btn) {
     btn.dataset.label = old; btn.textContent = "✓ Copied"; btn.classList.add("ok");
     setTimeout(() => { btn.textContent = old; btn.classList.remove("ok"); }, 1300);
   }
-  toast("Copied to clipboard");
+  toast(message || "Copied to clipboard");
 }
 async function readClipboard(target) {
   try { return await navigator.clipboard.readText(); }
@@ -68,7 +68,8 @@ App.pages.tool = (() => {
   };
   const S = {
     mode: store.get("mode", "CBC"),
-    key: store.get("key", EXAMPLE_KEYS[128]),
+    key: store.get("key", null) || Bytes.randomHex(16),   // first visit: a fresh random AES-128 key
+    auto: store.get("auto", "on") === "on",                 // auto copy & paste
     last: null,                    // last successful result (+ the settings that made it)
     outFmt: { encrypt: "hex", decrypt: "text" },   // chosen result format per operation
   };
@@ -76,7 +77,15 @@ App.pages.tool = (() => {
 
   /* ---------------------------------------------------------------- setup */
   function init() {
-    op = segmented("t-op", setOp);
+    op = segmented("t-op", (v) => { setOp(v); if (v === "decrypt") autoPaste(); });
+    store.set("key", S.key);
+    const auto = $("#t-auto");
+    auto.checked = S.auto;
+    auto.addEventListener("change", () => { S.auto = auto.checked; store.set("auto", S.auto ? "on" : "off"); });
+    $("#t-key-example").addEventListener("click", () => {
+      key.value = EXAMPLE_KEYS[128]; S.key = key.value; store.set("key", S.key); updateKey();
+      toast("Example key loaded (the NIST test key)");
+    });
     inFmt = segmented("t-in-fmt", () => { updateInInfo(); });
     outFmt = segmented("t-out-fmt", (v) => { S.outFmt[S.last.operation] = v; renderOutput(); });
 
@@ -189,6 +198,19 @@ App.pages.tool = (() => {
         : `✗ ${n} hex digits — a key needs 32 (AES-128), 48 (AES-192) or 64 (AES-256)`;
   }
 
+  /* Auto paste: opening Decrypt with an empty box takes a ciphertext from the clipboard */
+  async function autoPaste() {
+    const box = $("#t-in");
+    if (!S.auto || box.value.trim()) return;
+    let text = "";
+    try { text = (await navigator.clipboard.readText()).trim(); } catch (e) { return; }  // no permission: do nothing
+    const kind = Bytes.detect(text);
+    const n = kind === "hex" ? text.replace(/\s+/g, "").length / 2 : kind === "base64" ? Math.floor(text.replace(/\s+/g, "").length * 3 / 4) : 0;
+    if (!kind || n < 16) return;                       // not a ciphertext: leave the box alone
+    box.value = text; autoDetectCipher(); updateInInfo();
+    toast("📋 Pasted the ciphertext from your clipboard");
+  }
+
   function autoDetectCipher() {
     if (op.get() !== "decrypt") return;
     const f = Bytes.detect($("#t-in").value);
@@ -230,6 +252,8 @@ App.pages.tool = (() => {
       const r = await api("/api/mode", { mode: S.mode, operation: op.get(), key, data, dataFormat: inFmt.get(), counter });
       S.last = Object.assign(r, { key, input: data, inputFormat: inFmt.get() });
       showOutput();
+      if (S.auto) copyText(outputValue(), null, r.operation === "encrypt"
+        ? "✓ Ciphertext copied to your clipboard" : "✓ Decrypted message copied to your clipboard");
     } catch (err) {
       const msg = err.message + (op.get() === "decrypt" ? " Check that the mode, key" + (S.mode === "CTR" ? ", initial counter" : "") + " and ciphertext are exactly the ones used to encrypt." : "");
       showError("t-error", new Error(msg)); hideOutput();
@@ -259,6 +283,7 @@ App.pages.tool = (() => {
   function renderOutput() {
     const r = S.last; if (!r) return;
     $("#t-out").value = outputValue();
+    $("#t-out").classList.toggle("mono", !(r.operation === "decrypt" && outFmt.get() === "text"));
     const dec = r.operation === "decrypt", nb = r.output.length / 2;
     const ivTxt = r.mode === "ECB" ? "no IV" : r.mode === "CTR" ? `initial counter ${r.counter}` : "zero IV";
     $("#t-out-info").innerHTML = dec

@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented here, one entry per development step.
 
+## [0.10.0] – Cleaner Learn AES, easier navigation
+### Changed
+- The Learn AES start page is now **Overview**: a short title, a grid of lessons with icons,
+  a drawn figure of the AES rounds, and much less text (no file names, no section symbols).
+- "Inside AES" is now **How AES works**.
+- Encrypt & Decrypt: a **random key is generated** on the first visit (with an *Example key*
+  button for demos); results are **copied automatically**, and opening Decrypt **pastes** a copied
+  ciphertext automatically (can be turned off). The tips are one short line.
+### Added
+- **← Back** button in the top bar (moves back through the site, never out of it), and
+  **Previous / Next** buttons at the bottom of every lesson.
+- **7 · Videos & courses**: recommended videos, online courses and reading.
+
 ## [0.9.0] – One implementation of everything
 ### Changed
 - **One file per mode**: `ecb.py`, `cbc.py` (Christy), `cfb.py`, `ofb.py` (Carla), `ctr.py`.

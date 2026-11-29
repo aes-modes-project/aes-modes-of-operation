@@ -61,7 +61,7 @@ Stop it with **Ctrl+C**. The default port 8455 avoids port 5000, which macOS use
 
 ## The four sections
 
-### 1 · Inside AES
+### 1 · How AES works
 Every key field has an **AES-128 / AES-192 / AES-256** selector. Choosing a size loads an example key
 of that length, and you can also type any key of 32, 48 or 64 hex digits.
 
