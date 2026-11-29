@@ -1,30 +1,29 @@
 # AES Modes of Operation
 
-**EECE 455/632 – Cryptography and Network Security · Project 8**
-
 [![Tests and web version](https://github.com/aes-modes-project/aes-modes-of-operation/actions/workflows/pages.yml/badge.svg)](https://github.com/aes-modes-project/aes-modes-of-operation/actions/workflows/pages.yml)
 
-### ▶ Open the app: **[aes-modes-project.github.io/aes-modes-of-operation](https://aes-modes-project.github.io/aes-modes-of-operation/)**
+### Open the website: **[aes-modes-project.github.io/aes-modes-of-operation](https://aes-modes-project.github.io/aes-modes-of-operation/)**
 
-The app has two parts, for two kinds of visitors:
+A free website that lets anyone **encrypt and decrypt with AES** in one click, and teaches **how AES
+and its five modes of operation work**, step by step, with your own key and text.
 
-| 🔒 **Encrypt & Decrypt** (home page) | 📘 **Learn AES** |
-|---|---|
-| For anyone who just wants to use AES. Pick a mode, use or generate a key, get the ciphertext. Copy/paste buttons, Hex/Base64, *Decrypt this*, right-click to decrypt, Ctrl+Enter. | For students. A numbered path: inside AES, key expansion, the five modes block by block, experiments, **advantages and disadvantages of each mode**, and a quiz. |
+| **Learn AES** | **Encrypt & Decrypt** | **News** |
+|---|---|---|
+| A numbered path: how AES works (with *your* key and plaintext, every step), key expansion, the five modes block by block, experiments, advantages and disadvantages of each mode, and a quiz with **new questions every time**. | Pick a mode, generate or paste a key, get the ciphertext. Messages **and files** (up to 25 MB), copy/paste buttons, Hex/Base64, *Decrypt this*, right-click to decrypt, Ctrl+Enter. | Recent AES research (IACR ePrint, arXiv) and headlines, refreshed every day. |
 
-Messages **and files** (any type, up to 25 MB) are encrypted on the same page. The site has a **light and a dark theme**, and it can be **installed as an app** on iPhone, Android and desktop (it then opens full screen and works offline).
+Also on every page:
 
-No installation needed: both sites run the project's own Python code directly in your browser.
+- **AES Assistant**: ask a question in plain words and get the answer from the site's lessons, with a link to the page that explains it (runs in the browser, no AI service, no API key).
+- **Light and dark theme**, and **install as an app** on iPhone, Android or desktop (opens full screen, works offline).
+
+Nothing to install: the website runs the project's own Python code directly in your browser.
 
 An educational implementation of **AES** (with **128-, 192- and 256-bit keys**) written from scratch in Python, together with its five
-classic **modes of operation**: ECB, CBC, CFB, OFB and Counter (CTR). It comes with an interactive
-**web app** with a LaTeX-inspired look: a simple encrypt/decrypt tool, and a learning part that animates every step of AES (SubBytes, ShiftRows,
-MixColumns, AddRoundKey, key expansion), draws each mode block by block with real values, compares the
-modes' advantages and disadvantages, and includes experiments such as the famous "ECB picture".
+classic **modes of operation**: ECB, CBC, CFB, OFB and Counter (CTR).
 
 ![The Encrypt & Decrypt page](docs/images/tool.png)
 
-> ⚠️ **Educational use only.** This project follows the course specification (for example, an
+> **Educational use only.** This project follows the course specification (for example, an
 > all-zero IV), which is deliberately predictable so results can be checked by hand. Do not use it to
 > protect real data; use a vetted library such as `cryptography` or `pycryptodome` instead.
 
@@ -167,12 +166,12 @@ There are two ways to open it, and both run the same code:
 
 | Section | What it teaches |
 |---|---|
-| **1 · How AES works** | Step through every state of one block (41, 49 or 57 for AES-128/192/256): S-box lookup, animated ShiftRows, MixColumns matrix maths in GF(2⁸), bit-level AddRoundKey |
+| **1 · How AES works** | Type your own key and plaintext, press Encrypt: the ciphertext appears at once, and every step uses your input. Step through every state of the block (41, 49 or 57 for AES-128/192/256): S-box lookup, animated ShiftRows, MixColumns matrix maths in GF(2⁸), bit-level AddRoundKey |
 | **2 · Key expansion** | How each of the 44, 52 or 60 key words is built (RotWord, SubWord, Rcon, and AES-256's extra SubWord) |
 | **3 · Modes of operation** | Encrypt or decrypt any message; see the padding byte by byte and a block diagram with every real value |
 | **4 · Experiments** | The ECB picture, flipping one ciphertext bit, what a zero IV leaks |
 | **5 · Compare modes** | Advantages and disadvantages of each mode, when to use it, a "which mode fits my needs?" helper, the properties table |
-| **6 · Quiz** | 12 questions with explanations and links back to the right page |
+| **6 · Quiz** | Ten questions, **different every time** (a question bank plus questions generated with random numbers: padding, XOR, rounds, counters, bit flips), each explained with a link back to the right page |
 | **7 · Videos & courses** | Recommended videos (Computerphile, Christof Paar), Coursera courses (Stanford, Colorado) and reading (NIST standards, textbooks) |
 
 Two more parts of the site:

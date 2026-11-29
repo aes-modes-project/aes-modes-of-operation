@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented here, one entry per development step.
 
+## [0.14.0] – Your own example, new quiz every time
+### Changed
+- **How AES works**: type a key and plaintext (as text, or hex), press Encrypt and the ciphertext
+  appears right away, with Copy and *Jump to the last step*. Every step now uses your own input
+  (your characters, their bytes, your round keys) instead of a fixed example; *Official example*
+  loads the FIPS-197 one. Input longer than one block uses the first 16 bytes, with a note.
+- **Quiz**: ten questions, new ones every time: six from a larger bank (22 questions) and four
+  generated with random values (padding, XOR, ShiftRows, rounds, CTR counters, key words,
+  bit flips per mode). Answer options are shuffled. The button is now *New questions*.
+- README rewritten for the new website.
+### Added
+- `tests/test_quiz.py`: builds 2000 quizzes with Node and checks every question and answer.
+
 ## [0.13.0] – AES Assistant and News
 ### Added
 - **AES Assistant** (chat button on every page): ask a question and get the answer from the

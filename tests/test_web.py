@@ -73,12 +73,17 @@ def test_wrong_key_gives_padding_message(client):
 
 @pytest.mark.parametrize("payload", [
     {"key": "xyz", "block": "00" * 16},
-    {"key": KEY, "block": "00" * 17},
     {"key": KEY[:-2], "block": "00" * 16},
 ])
 def test_bad_aes_input_is_400(client, payload):
     r = client.post("/api/aes", json=payload)
     assert r.status_code == 400 and r.get_json()["error"]
+
+
+def test_long_aes_input_uses_the_first_block(client):
+    """How AES works: more than 16 bytes -> the first block is shown, with a note (not an error)."""
+    r = client.post("/api/aes", json={"key": KEY, "block": "Two One Nine Two and more", "blockFormat": "text"}).get_json()
+    assert r["plaintext"] == b"Two One Nine Two".hex() and "first 16" in r["note"]
 
 
 def test_bitflip_experiment(client):

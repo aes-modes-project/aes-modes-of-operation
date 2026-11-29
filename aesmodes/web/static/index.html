@@ -260,7 +260,7 @@
     <a class="lesson" href="#modes"><span class="l-ic"><svg class="ic"><use href="#i-link"/></svg></span><span class="l-n">3</span><h3>Modes of operation</h3><p>Encrypt a message block by block</p></a>
     <a class="lesson" href="#lab"><span class="l-ic"><svg class="ic"><use href="#i-flask"/></svg></span><span class="l-n">4</span><h3>Experiments</h3><p>Why ECB leaks a picture</p></a>
     <a class="lesson" href="#compare"><span class="l-ic"><svg class="ic"><use href="#i-scale"/></svg></span><span class="l-n">5</span><h3>Compare modes</h3><p>Pros and cons of each mode</p></a>
-    <a class="lesson" href="#quiz"><span class="l-ic"><svg class="ic"><use href="#i-check"/></svg></span><span class="l-n">6</span><h3>Quiz</h3><p>Twelve quick questions</p></a>
+    <a class="lesson" href="#quiz"><span class="l-ic"><svg class="ic"><use href="#i-check"/></svg></span><span class="l-n">6</span><h3>Quiz</h3><p>New questions every time</p></a>
     <a class="lesson" href="#resources"><span class="l-ic"><svg class="ic"><use href="#i-play"/></svg></span><span class="l-n">7</span><h3>Videos &amp; courses</h3><p>Keep learning</p></a>
   </div>
 
@@ -323,15 +323,23 @@
   <div class="controls paper">
     <label class="field grow"><span>Key <i>K</i> (32, 48 or 64 hex digits)</span>
       <input id="aes-key" class="mono" spellcheck="false"></label>
-    <label class="field grow">Plaintext block
+    <label class="field grow">Plaintext (one block: 16 characters)
       <div class="input-with-toggle">
-        <input id="aes-block" class="mono" spellcheck="false">
-        <div class="seg" id="aes-fmt"><button data-v="hex" class="on">hex</button><button data-v="text">text</button></div>
+        <input id="aes-block" spellcheck="false" placeholder="Type up to 16 characters">
+        <div class="seg" id="aes-fmt"><button data-v="text" class="on">text</button><button data-v="hex">hex</button></div>
       </div></label>
     <div class="field-buttons">
-      <button class="btn primary" id="aes-run">Encrypt</button>
-      <button class="btn" id="aes-example" title="The worked example from FIPS-197 for the selected key size">FIPS-197 example</button>
+      <button class="btn primary" id="aes-run"><svg class="ic"><use href="#i-lock"/></svg>Encrypt</button>
+      <button class="btn" id="aes-example" title="The official worked example from the AES standard (FIPS-197)">Official example</button>
     </div>
+  </div>
+
+  <div class="aes-result paper" id="aes-result" hidden>
+    <div class="ar-col"><span class="ar-lab">Your plaintext</span><code id="aes-r-pt"></code><span class="ar-sub" id="aes-r-pt-txt"></span></div>
+    <span class="ar-arrow" aria-hidden="true">→</span>
+    <div class="ar-col"><span class="ar-lab" id="aes-r-lab">Ciphertext (AES-128, 10 rounds)</span><code id="aes-r-ct"></code>
+      <span class="ar-btns"><button class="link-btn" id="aes-r-copy" type="button"><svg class="ic"><use href="#i-copy"/></svg>Copy</button>
+      <button class="link-btn" id="aes-r-last" type="button">Jump to the last step</button></span></div>
   </div>
   <p class="note" id="aes-note" hidden></p>
   <p class="error" id="aes-error" hidden></p>
@@ -509,10 +517,10 @@
     <span class="ph-ic" style="--c: var(--ok); --cb: var(--ok-bg)"><svg class="ic"><use href="#i-check"/></svg></span>
     <div><span class="ph-kicker">Lesson 6</span>
     <h1>Test yourself</h1>
-    <p class="lead">Twelve quick questions, each explained.</p></div>
+    <p class="lead">Ten questions, new ones every time, each explained.</p></div>
   </div>
   <div class="quiz-progress paper"><div class="qp-bar"><i id="quiz-bar"></i></div><span id="quiz-score"></span>
-    <button class="btn small" id="quiz-reset" type="button">Start over</button></div>
+    <button class="btn small" id="quiz-reset" type="button">New questions</button></div>
   <ol class="quiz" id="quiz-list"></ol>
 </section>
 

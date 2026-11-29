@@ -48,9 +48,10 @@ def _aes(b: dict) -> dict:
     block = ex.parse_bytes(b.get("block", ""), b.get("blockFormat", "hex"), "Plaintext block")
     note = None
     if len(block) > 16:
-        raise ValueError(f"AES encrypts exactly one 16-byte block; your input is {len(block)} "
-                         "bytes. Use the Modes page for longer messages.")
-    if len(block) < 16:
+        note = (f"AES encrypts one 16-byte block at a time. Your input is {len(block)} bytes, so the "
+                "first 16 are shown here; the Modes page encrypts whole messages.")
+        block = block[:16]
+    elif len(block) < 16:
         note = (f"Your input is {len(block)} bytes, so it was padded to 16 bytes with the "
                 "project's padding (zeros + pad count).")
         block = pad(block)

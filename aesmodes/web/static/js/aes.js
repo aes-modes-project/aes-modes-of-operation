@@ -15,9 +15,11 @@ App.pages.aes = (() => {
   /* ---------------------------------------------------------------- setup */
   function init() {
     bindKeyInput($("#aes-key"), () => run());
-    $("#aes-block").value = "3243f6a8885a308d313198a2e0370734";
+    $("#aes-block").value = "Two One Nine Two";   // a classic 16-character AES teaching example
     fmt = segmented("aes-fmt");
     $("#aes-run").addEventListener("click", run);
+    $("#aes-r-copy").addEventListener("click", (e) => data && copyText(data.ciphertext, e.currentTarget));
+    $("#aes-r-last").addEventListener("click", () => { if (data) { go(data.steps.length - 1); $("#aes-stage").scrollIntoView({ behavior: "smooth" }); } });
     // FIPS-197 worked examples: Appendix B for AES-128, Appendix C.2 / C.3 for AES-192 / AES-256
     const EXAMPLES = {
       128: ["2b7e151628aed2a6abf7158809cf4f3c", "3243f6a8885a308d313198a2e0370734"],
@@ -49,9 +51,14 @@ App.pages.aes = (() => {
     stop();
     App.setKey($("#aes-key").value); syncKeyInputs();
     showError("aes-error", null);
+    /* typed normal text while "hex" is selected? use it as text */
+    const raw = $("#aes-block").value;
+    if (fmt.get() === "hex" && !/^\s*(0x)?[0-9a-f\s]*$/i.test(raw)) fmt.set("text");
     try {
-      data = await api("/api/aes", { key: App.state.key, block: $("#aes-block").value, blockFormat: fmt.get() });
-    } catch (err) { showError("aes-error", err); return; }
+      data = await api("/api/aes", { key: App.state.key, block: raw, blockFormat: fmt.get() });
+    } catch (err) { showError("aes-error", err); $("#aes-result").hidden = true; return; }
+    data.inputText = fmt.get() === "text" ? raw : null;
+    showResult();
     const note = $("#aes-note");
     note.hidden = !data.note; note.textContent = data.note || "";
     $("#aes-slider").max = data.steps.length - 1;
@@ -60,6 +67,25 @@ App.pages.aes = (() => {
     buildTimeline();
     buildJourney();
     go(0);
+  }
+
+  /* the answer first: plaintext -> ciphertext, right under the inputs */
+  function showResult() {
+    const pt = data.plaintext;
+    const txt = bytesToText(pt);
+    $("#aes-r-pt").textContent = groupHex(pt);
+    $("#aes-r-pt-txt").textContent = txt !== null ? `“${txt.replace(/\0+$/, "")}”${data.note && /padded/.test(data.note) ? " + padding" : ""}` : "";
+    $("#aes-r-ct").textContent = groupHex(data.ciphertext);
+    $("#aes-r-lab").textContent = `Ciphertext (AES-${data.keyBits}, ${data.rounds} rounds)`;
+    $("#aes-result").hidden = false;
+  }
+  /* printable text for a hex string, or null */
+  function bytesToText(hex) {
+    const b = hexBytes(hex).map((x) => parseInt(x, 16));
+    const end = b.length - (b[b.length - 1] <= 16 ? b[b.length - 1] : 0);       // drop the padding
+    const body = b.slice(0, Math.max(end, 0));
+    if (!body.length || body.some((v) => v < 32 || v > 126)) return null;
+    return String.fromCharCode(...body);
   }
 
   /* called from the Modes page: "open this block in the AES visualizer" */
@@ -165,7 +191,7 @@ App.pages.aes = (() => {
     bytes.forEach((b, i) => {
       const col = byteColor(b);
       const cell = el("div", { class: "cell", style: { background: col.bg, color: col.fg, height: "40px", flexDirection: "column", fontSize: "13px" } },
-        b, el("small", { style: { fontSize: "9.5px", fontFamily: "var(--serif)", opacity: ".8" } }, `b${i}`));
+        b, el("small", { style: { fontSize: "10.5px", fontFamily: "var(--serif)", opacity: ".85" } }, charOf(b) || `b${i}`));
       cell.addEventListener("mouseenter", () => hi(i));
       strip.append(cell);
     });
@@ -173,15 +199,22 @@ App.pages.aes = (() => {
       $$(".cell", strip).forEach((c, k) => c.classList.toggle("sel", k === i));
       $$(".matrix .cell", mat).forEach((c) => c.classList.toggle("sel", +c.dataset.r + 4 * +c.dataset.c === i));
     }
-    visual.append(el("p", { class: "muted", style: { margin: "6px 0 0" } }, "The 16 plaintext bytes (hover one):"), strip,
+    visual.append(el("p", { class: "muted", style: { margin: "6px 0 0" } }, "Your 16 bytes, each with its character (hover one):"), strip,
       el("div", { class: "mat-row" }, mat));
     hi(0);
+    const shown = data.inputText !== null && data.inputText !== undefined ? data.inputText.slice(0, 16) : null;
+    const b0 = bytes[0], c0 = charOf(b0);
     text.append(
-      P("AES never works on the bytes as a flat list. It arranges them in a 4 × 4 grid called the <b>state</b>, filled <b>column by column</b>: bytes 0–3 form the first column, bytes 4–7 the second, and so on."),
+      P(shown !== null
+        ? `Your text <b>“${shown.replace(/[<>&]/g, "")}”</b> becomes ${bytes.length} bytes: each character is stored as its byte value${c0 ? `, so “${c0}” is <code>${b0}</code>` : ""}.`
+        : `Your block is these ${bytes.length} bytes, starting with <code>${b0}</code>.`),
+      P("AES puts them in a 4 × 4 grid called the <b>state</b>, filled <b>column by column</b>: bytes 0–3 form the first column, bytes 4–7 the second, and so on."),
       formula("s_{r,c} = \\text{in}[\\,r + 4c\\,], \\qquad 0 \\le r, c \\le 3"),
       P(`Every operation that follows changes this grid. With a ${data.keyBits}-bit key, AES runs <b>${data.rounds} rounds</b> (10, 12 or 14 for 128-, 192- or 256-bit keys). The block itself is always 16 bytes. At the end, the state is read out column by column again to give the ciphertext.`),
       why("Why a grid? Two of the operations work on <i>rows</i> (ShiftRows) and on <i>columns</i> (MixColumns). Alternating between the two directions is what spreads every byte across the whole block."));
   }
+
+  const charOf = (h) => { const v = parseInt(h, 16); return v >= 33 && v <= 126 ? String.fromCharCode(v) : v === 32 ? "␣" : ""; };
 
   /* AddRoundKey ---------------------------------------------------------------------------- */
   function stARK(s, visual, text) {
