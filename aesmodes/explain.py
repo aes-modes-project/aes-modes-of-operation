@@ -8,6 +8,8 @@ a JSON-friendly form (hex strings, 4x4 lists) and adds the extra detail the
 visualizer needs (S-box lookups, MixColumns products, key-expansion steps).
 """
 
+import base64
+import binascii
 from typing import Dict, List, Optional
 
 from . import aes_core as core
@@ -28,9 +30,15 @@ Matrix = List[List[str]]
 # Input parsing
 # --------------------------------------------------------------------------
 def parse_bytes(value: str, fmt: str, what: str = "Input") -> bytes:
-    """Convert user input to bytes. fmt is 'text' (UTF-8) or 'hex'."""
+    """Convert user input to bytes. fmt is 'text' (UTF-8), 'hex' or 'base64'."""
     if fmt == "text":
         return value.encode("utf-8")
+    if fmt == "base64":
+        b = "".join(value.split())
+        try:
+            return base64.b64decode(b + "=" * (-len(b) % 4), validate=True)
+        except (ValueError, binascii.Error):
+            raise ValueError(f"{what}: this is not valid Base64.") from None
     if fmt == "hex":
         h = "".join(value.split())
         if h.lower().startswith("0x"):

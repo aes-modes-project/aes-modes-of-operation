@@ -17,6 +17,7 @@ Routes:
     POST /api/aes         one-block AES walkthrough       {key, block, blockFormat}
     POST /api/keys        key expansion details           {key}
     POST /api/mode        encrypt/decrypt in any mode     {mode, operation, key, data, dataFormat, counter}
+                          (dataFormat: text|hex to encrypt, hex|base64 to decrypt)
     POST /api/bitflip     error-propagation experiment    {key, message, messageFormat, counter, byte, bit}
     POST /api/image       encrypt image pixels            {mode, key, counter, pixels (base64)}
 """
@@ -62,7 +63,9 @@ def _keys(b: dict) -> dict:
 def _mode(b: dict) -> dict:
     key = ex.parse_key(b.get("key", ""))
     op = b.get("operation", "encrypt")
-    fmt = "hex" if op == "decrypt" else b.get("dataFormat", "text")
+    fmt = b.get("dataFormat", "text")
+    if op == "decrypt":                       # ciphertext is hex (default) or Base64
+        fmt = "base64" if fmt == "base64" else "hex"
     data = ex.parse_bytes(b.get("data", ""), fmt, "Ciphertext" if op == "decrypt" else "Message")
     counter = b.get("counter") or None
     return ex.run_mode(b.get("mode", "ECB"), op, key, data, counter)

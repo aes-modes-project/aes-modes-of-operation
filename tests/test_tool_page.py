@@ -1,0 +1,70 @@
+"""Tests for the Encrypt & Decrypt tool (v0.8): Base64 ciphertext in the API and the
+new pages of the web app (tool, compare, quiz) being present and wired up."""
+import base64
+import re
+from pathlib import Path
+
+import pytest
+
+from aesmodes.api import handle
+
+STATIC = Path(__file__).resolve().parent.parent / "aesmodes" / "web" / "static"
+KEY = "2b7e151628aed2a6abf7158809cf4f3c"
+
+
+def _mode(**body):
+    status, data = handle("POST", "/api/mode", dict(key=KEY, **body))
+    return status, data
+
+
+@pytest.mark.parametrize("mode", ["ECB", "CBC", "CFB", "OFB", "CTR"])
+def test_decrypt_accepts_base64(mode):
+    _, enc = _mode(mode=mode, operation="encrypt", data="Meet me at 5pm", dataFormat="text", counter="7")
+    b64 = base64.b64encode(bytes.fromhex(enc["output"])).decode()
+    status, dec = _mode(mode=mode, operation="decrypt", data=b64, dataFormat="base64", counter="7")
+    assert status == 200 and dec["outputText"] == "Meet me at 5pm"
+
+
+def test_decrypt_base64_without_padding_and_with_spaces():
+    _, enc = _mode(mode="CBC", operation="encrypt", data="x" * 20, dataFormat="text")
+    b64 = base64.b64encode(bytes.fromhex(enc["output"])).decode().rstrip("=")
+    spaced = " ".join(b64[i:i + 8] for i in range(0, len(b64), 8))
+    status, dec = _mode(mode="CBC", operation="decrypt", data=spaced, dataFormat="base64")
+    assert status == 200 and dec["outputText"] == "x" * 20
+
+
+def test_decrypt_still_defaults_to_hex():
+    _, enc = _mode(mode="ECB", operation="encrypt", data="hi", dataFormat="text")
+    # the Learn > Modes page sends dataFormat "text" even when decrypting: treated as hex
+    status, dec = _mode(mode="ECB", operation="decrypt", data=enc["output"], dataFormat="text")
+    assert status == 200 and dec["outputText"] == "hi"
+
+
+def test_invalid_base64_gives_a_clear_error():
+    status, data = _mode(mode="ECB", operation="decrypt", data="not base64!!", dataFormat="base64")
+    assert status == 400 and "Base64" in data["error"]
+
+
+def test_index_has_use_and_learn_parts():
+    html = (STATIC / "index.html").read_text(encoding="utf-8")
+    for page in ["tool", "home", "aes", "keys", "modes", "lab", "compare", "quiz"]:
+        assert f'id="page-{page}"' in html
+    for js in re.findall(r'src="static/js/([\w.]+)"', html):
+        assert (STATIC / "js" / js).exists(), js
+    for needed in ["guide.js", "tool.js", "compare.js", "quiz.js"]:
+        assert f"static/js/{needed}" in html
+
+
+def test_every_tool_element_used_by_tool_js_exists():
+    html = (STATIC / "index.html").read_text(encoding="utf-8")
+    js = (STATIC / "js" / "tool.js").read_text(encoding="utf-8")
+    ids = set(re.findall(r'\$\("#(t-[\w-]+)', js))
+    missing = [i for i in ids if f'id="{i}"' not in html]
+    assert not missing, missing
+
+
+def test_mode_guide_covers_all_modes_with_pros_and_cons():
+    guide = (STATIC / "js" / "guide.js").read_text(encoding="utf-8")
+    for m in ["ECB", "CBC", "CFB", "OFB", "CTR"]:
+        block = guide.split(f"  {m}: {{", 1)[1].split("\n  },", 1)[0]
+        assert "pros:" in block and "cons:" in block and "use:" in block

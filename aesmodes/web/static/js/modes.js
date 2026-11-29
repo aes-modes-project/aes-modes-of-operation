@@ -115,7 +115,20 @@ App.pages.modes = (() => {
       el("p", { class: "why", html: i.why }),
       el("div", { class: "props" },
         i.props.map(([t, yes]) => el("span", { class: "prop " + (yes ? "yes" : "no") }, (yes ? "✓ " : "✗ ") + t)),
-        el("span", { class: "prop info" }, "bit error: " + i.err)));
+        el("span", { class: "prop info" }, "bit error: " + i.err)),
+      prosCons(mode));
+  }
+
+  /* advantages / disadvantages from guide.js (shared with the Compare page) */
+  function prosCons(m) {
+    const g = MODE_GUIDE[m];
+    return el("details", { class: "proscons", open: true },
+      el("summary", {}, "Advantages, disadvantages and when to use it"),
+      el("div", { class: "pc-grid" },
+        el("div", {}, el("h4", { class: "pc-yes" }, "Advantages"), el("ul", {}, g.pros.map((t) => el("li", {}, t)))),
+        el("div", {}, el("h4", { class: "pc-no" }, "Disadvantages"), el("ul", {}, g.cons.map((t) => el("li", {}, t))))),
+      el("p", { class: "pc-use" }, el("b", {}, "Used for: "), g.use, " ", el("b", {}, "Avoid for: "), g.avoid),
+      el("p", {}, el("a", { href: "#compare", onclick: () => App.pages.compare && App.pages.compare.focus(m) }, "Compare all five modes →")));
   }
 
   /* ---------------------------------------------------------------- padding */
@@ -295,8 +308,8 @@ App.pages.modes = (() => {
       el("table", {}, rows.map(([k, v]) => el("tr", {}, el("td", {}, k), el("td", {}, el("code", {}, groupHex(v)))))),
       mode === "CFB" ? el("p", { class: "muted" }, dec
         ? "CFB decryption feeds back the ciphertext input, not the recovered plaintext."
-        : "CFB encryption feeds back the ciphertext output, not the AES output.") : null,
-      mode === "OFB" ? el("p", { class: "muted" }, "OFB feeds back the AES output in both directions. XOR does not change the feedback.") : null,
+        : "CFB encryption feeds back the ciphertext output, not the AES output.") : "",
+      mode === "OFB" ? el("p", { class: "muted" }, "OFB feeds back the AES output in both directions. XOR does not change the feedback.") : "",
       canOpen ? el("p", { style: { marginTop: "10px" } }, el("button", { class: "btn small", onclick: () => App.pages.aes.load(App.state.key, s.aesInput) },
         `Open block ${i}'s AES encryption step by step →`)) : el("p", { class: "muted", style: { marginTop: "8px" } },
         "This mode uses AES decryption (the inverse cipher) here. The step-by-step page shows encryption."));
@@ -330,5 +343,17 @@ App.pages.modes = (() => {
       el("p", { style: { marginTop: "12px", display: "flex", gap: "8px" } }, copy, flip));
   }
 
-  return { init, run, INFO };
+  /* used by the Encrypt & Decrypt tool ("Explain step by step") */
+  function load({ mode: m, op: o, data, fmt: f, counter }) {
+    setMode(m);
+    op.set(o); onOpChange(o);
+    $("#mode-data").value = data;
+    if (o === "encrypt") fmt.set(f === "hex" ? "hex" : "text");
+    if (counter) $("#mode-ctr").value = counter;
+    run();
+  }
+  /* used by the right-click menu: "Decrypt this" with this page's settings */
+  const current = () => ({ mode, counter: $("#mode-ctr").value });
+
+  return { init, run, INFO, load, current };
 })();

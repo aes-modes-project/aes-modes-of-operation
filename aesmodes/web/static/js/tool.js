@@ -1,0 +1,393 @@
+/* tool.js - the "Encrypt & Decrypt" page: the quick, practical side of the app.
+   No theory here: pick a mode, use or generate a key, encrypt or decrypt.
+   Small helpers make it fast to use: key generation, copy/paste buttons,
+   "Decrypt this" (also on right-click), Hex/Base64, download, Ctrl+Enter.
+   All cryptography still runs in the project's Python code via api(). */
+"use strict";
+
+/* ------------------------------------------------------------ byte format helpers */
+const Bytes = {
+  hexToB64(hex) {
+    const h = cleanHex(hex);
+    let s = "";
+    for (let i = 0; i < h.length; i += 2) s += String.fromCharCode(parseInt(h.slice(i, i + 2), 16));
+    return btoa(s);
+  },
+  b64ToHex(b64) {
+    const s = atob((b64 || "").replace(/\s+/g, ""));
+    return Array.from(s, (c) => c.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+  },
+  /* "hex", "base64" or null for something that is neither */
+  detect(s) {
+    const t = (s || "").replace(/\s+/g, "").replace(/^0x/i, "");
+    if (!t) return null;
+    if (/^[0-9a-fA-F]+$/.test(t) && t.length % 2 === 0) return "hex";
+    if (/^[A-Za-z0-9+/]+={0,2}$/.test(t) && t.length % 4 !== 1) return "base64";
+    return null;
+  },
+  randomHex(nBytes) {
+    const a = new Uint8Array(nBytes);
+    crypto.getRandomValues(a);
+    return Array.from(a, (b) => b.toString(16).padStart(2, "0")).join("");
+  },
+  utf8Len: (s) => new TextEncoder().encode(s).length,
+};
+
+async function copyText(text, btn) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {                                   // older browsers / insecure context
+    const t = el("textarea", { style: { position: "fixed", opacity: 0 } }); t.value = text;
+    document.body.append(t); t.select(); document.execCommand("copy"); t.remove();
+  }
+  if (btn) {
+    const old = btn.dataset.label || btn.textContent;
+    btn.dataset.label = old; btn.textContent = "✓ Copied"; btn.classList.add("ok");
+    setTimeout(() => { btn.textContent = old; btn.classList.remove("ok"); }, 1300);
+  }
+  toast("Copied to clipboard");
+}
+async function readClipboard(target) {
+  try { return await navigator.clipboard.readText(); }
+  catch (e) {
+    target && target.focus();
+    toast("Your browser blocked clipboard access: press Ctrl+V (⌘V on Mac) to paste.");
+    return null;
+  }
+}
+function toast(msg) {
+  let t = $("#toast");
+  if (!t) { t = el("div", { id: "toast", role: "status" }); document.body.append(t); }
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+App.pages.tool = (() => {
+  const store = {
+    get(k, d) { try { return localStorage.getItem("aes.tool." + k) || d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem("aes.tool." + k, v); } catch (e) { /* storage unavailable */ } },
+  };
+  const S = {
+    mode: store.get("mode", "CBC"),
+    key: store.get("key", EXAMPLE_KEYS[128]),
+    last: null,                    // last successful result (+ the settings that made it)
+    outFmt: { encrypt: "hex", decrypt: "text" },   // chosen result format per operation
+  };
+  let op, inFmt, outFmt;
+
+  /* ---------------------------------------------------------------- setup */
+  function init() {
+    op = segmented("t-op", setOp);
+    inFmt = segmented("t-in-fmt", () => { updateInInfo(); });
+    outFmt = segmented("t-out-fmt", (v) => { S.outFmt[S.last.operation] = v; renderOutput(); });
+
+    const modes = $("#t-modes");
+    MODE_LIST.forEach((m) => {
+      const b = el("button", { type: "button", class: "t-mode", "data-m": m, style: `--c: var(--${m})` },
+        el("b", {}, m), el("span", {}, MODE_GUIDE[m].tag));
+      b.addEventListener("click", () => setMode(m));
+      modes.append(b);
+    });
+
+    const key = $("#t-key");
+    key.value = S.key;
+    key.addEventListener("input", () => { S.key = cleanHex(key.value); store.set("key", S.key); updateKey(); });
+    $("#t-bits").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (keyBits(key.value) !== +b.dataset.v) newKey(+b.dataset.v);
+    });
+    $("#t-gen").addEventListener("click", () => newKey(keyBits(key.value) || 128));
+    $("#t-key-copy").addEventListener("click", (e) => copyText(cleanHex(key.value), e.currentTarget));
+    $("#t-key-paste").addEventListener("click", async () => {
+      const t = await readClipboard(key); if (t === null) return;
+      key.value = cleanHex(t); key.dispatchEvent(new Event("input"));
+    });
+    $("#t-key-show").addEventListener("click", (e) => {
+      const hidden = key.classList.toggle("masked");
+      e.currentTarget.textContent = hidden ? "Show" : "Hide";
+    });
+
+    $("#t-ctr-rand").addEventListener("click", () => { $("#t-ctr").value = Bytes.randomHex(16); toast("Random initial counter set"); });
+    $("#t-ctr-reset").addEventListener("click", () => { $("#t-ctr").value = "00000000000000000000000000000001"; });
+
+    const inp = $("#t-in");
+    inp.addEventListener("input", updateInInfo);
+    inp.addEventListener("paste", () => setTimeout(autoDetectCipher, 0));
+    $("#t-in-paste").addEventListener("click", async () => {
+      const t = await readClipboard(inp); if (t === null) return;
+      inp.value = t; autoDetectCipher(); updateInInfo(); inp.focus();
+    });
+    $("#t-in-clear").addEventListener("click", () => { inp.value = ""; updateInInfo(); hideOutput(); inp.focus(); });
+    $("#t-in-example").addEventListener("click", () => {
+      if (op.get() === "encrypt") { inFmt.set("text"); inp.value = "Meet me at the library at 5pm. Bring the notes!"; }
+      else if (S.last && S.last.operation === "encrypt") { inp.value = S.last.output; inFmt.set("hex"); }
+      else { toast("Encrypt something first, then use “Decrypt this”."); return; }
+      updateInInfo();
+    });
+
+    $("#t-run").addEventListener("click", run);
+    $("#t-swap").addEventListener("click", swap);
+    $("#t-copy").addEventListener("click", (e) => copyText($("#t-out").value, e.currentTarget));
+    $("#t-download").addEventListener("click", download);
+    $("#t-next").addEventListener("click", useOutput);
+    $("#t-share").addEventListener("click", (e) => copyText(shareText(), e.currentTarget));
+    $("#t-explain").addEventListener("click", explain);
+    $("#page-tool").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
+    });
+
+    setMode(S.mode); setOp("encrypt"); updateKey(); updateInInfo();
+  }
+
+  /* ---------------------------------------------------------------- settings */
+  function setMode(m) {
+    S.mode = m; store.set("mode", m);
+    $$(".t-mode").forEach((b) => b.classList.toggle("on", b.dataset.m === m));
+    const g = MODE_GUIDE[m];
+    const hint = $("#t-mode-hint");
+    hint.className = "t-hint" + (g.warn ? " warn" : "");
+    hint.innerHTML = `${g.warn ? "⚠️ " : ""}<b>${m} · ${g.name}.</b> ${g.hint} `;
+    hint.append(el("a", { href: "#compare", onclick: () => App.pages.compare && App.pages.compare.focus(m) }, "Pros & cons →"));
+    $("#t-iv-box").hidden = m === "ECB" || m === "CTR";
+    $("#t-ctr-box").hidden = m !== "CTR";
+    $("#t-ecb-box").hidden = m !== "ECB";
+    $("#t-step3-title").textContent = m === "CTR" ? "Initial counter" : m === "ECB" ? "IV" : "Initial vector (IV)";
+  }
+
+  function setOp(v) {
+    op.set(v);
+    const dec = v === "decrypt";
+    $("#page-tool").classList.toggle("decrypting", dec);
+    $("#t-in-label").textContent = dec ? "Ciphertext to decrypt" : "Message to encrypt";
+    $("#t-in").placeholder = dec ? "Paste the ciphertext here (hex or Base64)…" : "Type or paste your message here…";
+    $("#t-in").classList.toggle("mono", dec);
+    $("#t-in-fmt").innerHTML = dec
+      ? '<button data-v="hex" class="on">Hex</button><button data-v="base64">Base64</button>'
+      : '<button data-v="text" class="on">Text</button><button data-v="hex">Hex</button>';
+    $("#t-run").innerHTML = dec ? "🔓 Decrypt" : "🔒 Encrypt";
+    if (dec) autoDetectCipher();
+    hideOutput(); updateInInfo();
+  }
+
+  function newKey(bits) {
+    const k = $("#t-key");
+    k.value = Bytes.randomHex(bits / 8);
+    S.key = k.value; store.set("key", S.key);
+    updateKey();
+    k.classList.add("flash"); setTimeout(() => k.classList.remove("flash"), 600);
+    toast(`New random ${bits}-bit key generated. Keep it: you need it to decrypt.`);
+  }
+
+  function updateKey() {
+    const v = $("#t-key").value, bits = keyBits(v), n = cleanHex(v).length;
+    $$("#t-bits button").forEach((b) => b.classList.toggle("on", +b.dataset.v === bits));
+    const st = $("#t-key-status");
+    st.className = "t-status " + (bits ? "good" : "bad");
+    st.innerHTML = bits
+      ? `✓ AES-${bits} key · ${KEY_SIZES[bits].nr} rounds`
+      : !/^[0-9a-f]*$/.test(cleanHex(v))
+        ? "✗ A key may only contain hex digits 0–9 and a–f"
+        : `✗ ${n} hex digits — a key needs 32 (AES-128), 48 (AES-192) or 64 (AES-256)`;
+  }
+
+  function autoDetectCipher() {
+    if (op.get() !== "decrypt") return;
+    const f = Bytes.detect($("#t-in").value);
+    if (f && f !== inFmt.get()) { inFmt.set(f); toast(`Detected ${f === "hex" ? "hex" : "Base64"} ciphertext`); }
+    updateInInfo();
+  }
+
+  function updateInInfo() {
+    const v = $("#t-in").value, info = $("#t-in-info");
+    if (!v) { info.textContent = op.get() === "encrypt" ? "Tip: Ctrl+Enter (⌘↵) encrypts." : ""; return; }
+    if (op.get() === "encrypt") {
+      let n;
+      if (inFmt.get() === "hex") {
+        const h = cleanHex(v);
+        if (!/^[0-9a-f]*$/.test(h) || h.length % 2) { info.textContent = "✗ Not valid hex (digits 0–9, a–f, even count)"; return; }
+        n = h.length / 2;
+      } else n = Bytes.utf8Len(v);
+      const blocks = Math.floor(n / 16) + 1, pad = blocks * 16 - n;
+      info.textContent = `${n} byte${n === 1 ? "" : "s"} → ${blocks} block${blocks > 1 ? "s" : ""} of 16 bytes (${pad} padding byte${pad > 1 ? "s" : ""})`;
+    } else {
+      const f = inFmt.get(), t = v.replace(/\s+/g, "");
+      let n = null;
+      try { n = f === "hex" ? (Bytes.detect(t) === "hex" ? t.length / 2 : null) : Bytes.b64ToHex(t).length / 2; } catch (e) { n = null; }
+      info.textContent = n === null ? `✗ This doesn't look like ${f === "hex" ? "hex" : "Base64"}`
+        : n % 16 ? `✗ ${n} bytes: ciphertext must be a multiple of 16 bytes` : `${n} bytes = ${n / 16} block${n > 16 ? "s" : ""}`;
+    }
+  }
+
+  /* ---------------------------------------------------------------- run */
+  async function run() {
+    showError("t-error", null);
+    const key = cleanHex($("#t-key").value);
+    if (!keyBits(key)) { showError("t-error", new Error("Fix the key first: it needs 32, 48 or 64 hex digits. Or press “Generate”.")); $("#t-key").focus(); return; }
+    const data = $("#t-in").value;
+    if (!data.trim()) { showError("t-error", new Error(op.get() === "encrypt" ? "Type a message to encrypt." : "Paste a ciphertext to decrypt.")); $("#t-in").focus(); return; }
+    const counter = S.mode === "CTR" ? $("#t-ctr").value : null;
+    const btn = $("#t-run"); btn.disabled = true; btn.classList.add("busy");
+    try {
+      const r = await api("/api/mode", { mode: S.mode, operation: op.get(), key, data, dataFormat: inFmt.get(), counter });
+      S.last = Object.assign(r, { key, input: data, inputFormat: inFmt.get() });
+      showOutput();
+    } catch (err) {
+      const msg = err.message + (op.get() === "decrypt" ? " Check that the mode, key" + (S.mode === "CTR" ? ", initial counter" : "") + " and ciphertext are exactly the ones used to encrypt." : "");
+      showError("t-error", new Error(msg)); hideOutput();
+    } finally { btn.disabled = false; btn.classList.remove("busy"); }
+  }
+
+  function showOutput() {
+    const r = S.last, dec = r.operation === "decrypt";
+    $("#t-out-wrap").hidden = false;
+    $("#t-out-label").textContent = dec ? "Decrypted message" : "Ciphertext";
+    $("#t-out-fmt").innerHTML = dec
+      ? `<button data-v="text">Text</button><button data-v="hex">Hex</button>`
+      : `<button data-v="hex">Hex</button><button data-v="base64">Base64</button>`;
+    outFmt.set(dec && r.outputText === null ? "hex" : S.outFmt[r.operation]);
+    $("#t-next").innerHTML = dec ? "🔒 Encrypt it again" : "🔓 Decrypt this";
+    renderOutput();
+    $("#t-out-wrap").classList.remove("pop"); void $("#t-out-wrap").offsetWidth; $("#t-out-wrap").classList.add("pop");
+  }
+  function hideOutput() { $("#t-out-wrap").hidden = true; }
+
+  function outputValue() {
+    const r = S.last, f = outFmt.get();
+    if (r.operation === "decrypt") return f === "text" && r.outputText !== null ? r.outputText : r.output;
+    return f === "base64" ? Bytes.hexToB64(r.output) : r.output;
+  }
+
+  function renderOutput() {
+    const r = S.last; if (!r) return;
+    $("#t-out").value = outputValue();
+    const dec = r.operation === "decrypt", nb = r.output.length / 2;
+    const ivTxt = r.mode === "ECB" ? "no IV" : r.mode === "CTR" ? `initial counter ${r.counter}` : "zero IV";
+    $("#t-out-info").innerHTML = dec
+      ? `✓ Decrypted ${nb} byte${nb === 1 ? "" : "s"} with AES-${r.keyBits} ${r.mode} (${ivTxt}); ${r.padCount} padding byte${r.padCount === 1 ? "" : "s"} removed.` +
+        (r.outputText === null ? " <b>The result is not readable text, so it's shown as hex.</b>" : "")
+      : `✓ ${r.messageLength}-byte message → ${nb}-byte ciphertext (${nb / 16} block${nb > 16 ? "s" : ""}) with AES-${r.keyBits} ${r.mode} (${ivTxt}).`;
+  }
+
+  /* ---------------------------------------------------------------- output actions */
+  /* Decrypt this / Encrypt it again: same settings, output becomes the input */
+  function useOutput() {
+    const r = S.last; if (!r) return;
+    const dec = r.operation === "decrypt";
+    const value = outputValue(), f = outFmt.get();
+    setOp(dec ? "encrypt" : "decrypt");
+    $("#t-in").value = value;
+    inFmt.set(dec ? (f === "hex" ? "hex" : "text") : f);
+    updateInInfo();
+    run();
+    $("#t-in").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function swap() {
+    const r = S.last;
+    if (r && !$("#t-out-wrap").hidden) { useOutput(); return; }
+    setOp(op.get() === "encrypt" ? "decrypt" : "encrypt");
+  }
+
+  function download() {
+    const r = S.last; if (!r) return;
+    const dec = r.operation === "decrypt";
+    const name = dec ? "decrypted-message.txt" : `ciphertext-aes${r.keyBits}-${r.mode.toLowerCase()}.txt`;
+    const body = dec ? $("#t-out").value : shareText();
+    const url = URL.createObjectURL(new Blob([body], { type: "text/plain" }));
+    const a = el("a", { href: url, download: name }); document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+
+  /* everything the receiver needs to decrypt */
+  function shareText() {
+    const r = S.last;
+    const lines = [`AES-${r.keyBits}, ${r.mode} mode`, `Key: ${r.key}`];
+    if (r.mode === "CTR") lines.push(`Initial counter: ${r.counter}`);
+    else if (r.mode !== "ECB") lines.push("IV: 00000000000000000000000000000000 (zero, as in the project spec)");
+    lines.push(`Padding: zero bytes + pad count`);
+    if (r.operation === "encrypt") lines.push(`Ciphertext (${outFmt.get() === "base64" ? "Base64" : "hex"}): ${outputValue()}`);
+    else lines.push(`Plaintext: ${outputValue()}`);
+    return lines.join("\n");
+  }
+
+  /* open the same computation on the Learn > Modes page, block by block */
+  function explain() {
+    const r = S.last; if (!r) return;
+    App.setKey(r.key); syncKeyInputs();
+    let data = r.input, fmt = r.inputFormat;
+    if (r.operation === "decrypt" && fmt === "base64") { data = Bytes.b64ToHex(data); fmt = "hex"; }
+    App.pages.modes.load({ mode: r.mode, op: r.operation, data, fmt, counter: r.counter });
+    location.hash = "#modes";
+  }
+
+  /* ---------------------------------------------------------------- called from elsewhere */
+  /* fill the tool from another page or the right-click menu */
+  function open({ operation, data, mode, key, counter, run: go = true }) {
+    location.hash = "#tool";
+    if (mode) setMode(mode);
+    if (key) { $("#t-key").value = cleanHex(key); S.key = cleanHex(key); updateKey(); }
+    if (counter && mode === "CTR") $("#t-ctr").value = counter;
+    setOp(operation);
+    $("#t-in").value = data;
+    if (operation === "decrypt") autoDetectCipher(); else inFmt.set("text");
+    updateInInfo();
+    if (go) run();
+  }
+
+  return { init, open };
+})();
+
+/* ------------------------------------------------------------ right-click menu
+   Select any text on any page (or right-click a result box) to get
+   "Decrypt this" / "Encrypt this" / "Copy" / "Explain step by step". */
+(() => {
+  let menu;
+  function hide() { if (menu) menu.hidden = true; }
+
+  function selectedText(target) {
+    if (target && (target.tagName === "TEXTAREA" || (target.tagName === "INPUT" && target.type === "text"))) {
+      const s = target.value.slice(target.selectionStart, target.selectionEnd);
+      if (s.trim()) return s;
+      return target.id === "t-out" ? target.value : "";       // whole result box
+    }
+    return (window.getSelection().toString() || "").trim();
+  }
+
+  /* where did the text come from? On the Modes page, use that page's settings */
+  function context(target) {
+    if (target.closest && target.closest("#page-modes") && App.pages.modes.current) {
+      const c = App.pages.modes.current();
+      return { mode: c.mode, key: App.state.key, counter: c.counter };
+    }
+    return {};
+  }
+
+  document.addEventListener("contextmenu", (e) => {
+    const text = selectedText(e.target);
+    if (!text) { hide(); return; }                      // nothing selected: normal browser menu
+    e.preventDefault();
+    if (!menu) {
+      menu = el("div", { id: "ctx-menu", role: "menu" });
+      document.body.append(menu);
+    }
+    const kind = Bytes.detect(text);
+    const ctx = context(e.target);
+    const short = text.length > 28 ? text.slice(0, 26).trim() + "…" : text;
+    const item = (icon, label, fn, sub) => el("button", { type: "button", role: "menuitem", onclick: () => { hide(); fn(); } },
+      el("span", { class: "ic" }, icon), el("span", {}, label, sub ? el("small", {}, sub) : null));
+    menu.innerHTML = "";
+    menu.append(el("div", { class: "ctx-head" }, `“${short}”`));
+    if (kind) menu.append(item("🔓", "Decrypt this", () => App.pages.tool.open(Object.assign({ operation: "decrypt", data: text }, ctx)),
+      ctx.mode ? `${ctx.mode} with this page's key` : `as ${kind === "hex" ? "hex" : "Base64"}, with the tool's key`));
+    menu.append(item("🔒", "Encrypt this", () => App.pages.tool.open({ operation: "encrypt", data: text })));
+    menu.append(item("📋", "Copy", () => copyText(text)));
+    if (e.target.id === "t-out" || e.target.id === "t-in") {
+      menu.append(item("🔍", "Explain step by step", () => $("#t-explain").click(), "on the Modes page"));
+    }
+    menu.hidden = false;
+    const w = 260, h = menu.offsetHeight || 160;
+    menu.style.left = Math.min(e.clientX, innerWidth - w - 8) + "px";
+    menu.style.top = Math.min(e.clientY, innerHeight - h - 8) + "px";
+  });
+  ["click", "scroll", "resize", "hashchange"].forEach((t) => addEventListener(t, hide, true));
+  addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
+})();
