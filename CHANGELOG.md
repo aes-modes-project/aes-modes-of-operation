@@ -2,13 +2,25 @@
 
 All notable changes to this project are documented here, one entry per development step.
 
+## [0.15.0] – Birthday attack simulator
+### Added
+- **Birthday attack simulator** (Learn AES → Experiments → 4.4), four experiments:
+  the birthday paradox with 8/16/24-bit random values; collisions of truncated AES outputs
+  (AES-128/192/256, our own AES); an analysis plotting the empirical collision probability
+  against the theoretical birthday probability for all three key sizes (the key size does not
+  move the bound, the block size does); and a CBC ciphertext collision with a toy 16-bit
+  block cipher built from AES, showing that C_i = C_j reveals P_i XOR P_j.
+- `aesmodes/birthday.py` (experiments and theory), `static/js/birthday.js` (controls, SVG chart),
+  four `/api/birthday/*` routes, `tests/test_birthday.py`.
+- Two quiz questions and two AES Assistant answers about the birthday bound.
+
 ## [0.14.0] – Your own example, new quiz every time
 ### Changed
 - **How AES works**: type a key and plaintext (as text, or hex), press Encrypt and the ciphertext
   appears right away, with Copy and *Jump to the last step*. Every step now uses your own input
   (your characters, their bytes, your round keys) instead of a fixed example; *Official example*
   loads the FIPS-197 one. Input longer than one block uses the first 16 bytes, with a note.
-- **Quiz**: ten questions, new ones every time: six from a larger bank (22 questions) and four
+- **Quiz**: ten questions, new ones every time: six from a larger bank and four
   generated with random values (padding, XOR, ShiftRows, rounds, CTR counters, key words,
   bit flips per mode). Answer options are shuffled. The button is now *New questions*.
 - README rewritten for the new website.

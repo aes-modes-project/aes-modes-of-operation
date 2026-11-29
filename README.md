@@ -169,7 +169,7 @@ There are two ways to open it, and both run the same code:
 | **1 · How AES works** | Type your own key and plaintext, press Encrypt: the ciphertext appears at once, and every step uses your input. Step through every state of the block (41, 49 or 57 for AES-128/192/256): S-box lookup, animated ShiftRows, MixColumns matrix maths in GF(2⁸), bit-level AddRoundKey |
 | **2 · Key expansion** | How each of the 44, 52 or 60 key words is built (RotWord, SubWord, Rcon, and AES-256's extra SubWord) |
 | **3 · Modes of operation** | Encrypt or decrypt any message; see the padding byte by byte and a block diagram with every real value |
-| **4 · Experiments** | The ECB picture, flipping one ciphertext bit, what a zero IV leaks |
+| **4 · Experiments** | The ECB picture, flipping one ciphertext bit, what a zero IV leaks, and the **Birthday attack simulator** (see below) |
 | **5 · Compare modes** | Advantages and disadvantages of each mode, when to use it, a "which mode fits my needs?" helper, the properties table |
 | **6 · Quiz** | Ten questions, **different every time** (a question bank plus questions generated with random numbers: padding, XOR, rounds, counters, bit flips), each explained with a link back to the right page |
 | **7 · Videos & courses** | Recommended videos (Computerphile, Christof Paar), Coursera courses (Stanford, Colorado) and reading (NIST standards, textbooks) |
@@ -195,6 +195,28 @@ The **Encrypt & Decrypt** page (the home page) is the quick way in: no theory, j
 
 Every value is computed by the Python code in `aesmodes/`. The browser only draws. See
 [docs/web-app.md](docs/web-app.md) for how it works.
+
+## Birthday attack simulator
+
+*Learn AES → Experiments → 4.4.* It shows **by experiment** that collisions in a block cipher appear after
+about 2<sup>b/2</sup> blocks (the *birthday bound*), and that this depends on the **block size**, not the key size.
+Full AES blocks would need about 2<sup>64</sup> blocks, so the outputs are **truncated to 8, 16 or 24 bits**:
+a simulation of the bound, not an attack on AES.
+
+| Experiment | What you do and see |
+|---|---|
+| **1 · Birthday paradox** | Draw random 8/16/24-bit values until one repeats; your runs are compared with the expected √(π/2 · 2<sup>b</sup>) |
+| **2 · AES collisions** | Encrypt different blocks with one random AES-128/192/256 key (our own AES), truncate, stop at the first match; the full ciphertexts still differ |
+| **3 · Analysis** | Repeat many times with fresh keys and plot the empirical collision probability against the theory, for AES-128, AES-192 and AES-256: the three curves coincide |
+| **4 · CBC collision** | CBC with a toy 16-bit block cipher (a Feistel network built from AES): two equal ciphertext blocks reveal P<sub>i</sub> ⊕ P<sub>j</sub> = C<sub>i−1</sub> ⊕ C<sub>j−1</sub>, the idea behind Sweet32 |
+
+The code is in [`aesmodes/birthday.py`](aesmodes/birthday.py) (experiments, theory) and
+[`aesmodes/web/static/js/birthday.js`](aesmodes/web/static/js/birthday.js) (controls and chart); it runs in the
+browser through Pyodide like the rest of the site. Tests: `tests/test_birthday.py`.
+
+| | |
+|---|---|
+| ![Empirical vs theoretical collision probability](docs/images/birthday-analysis.png) | ![CBC collision](docs/images/birthday-cbc.png) |
 
 ## Encrypting files
 

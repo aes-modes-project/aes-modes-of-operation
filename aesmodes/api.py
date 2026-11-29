@@ -22,12 +22,17 @@ Routes:
     POST /api/image       encrypt image pixels            {mode, key, counter, pixels (base64)}
     POST /api/file/encrypt  a whole file -> .aesm file    {mode, key, counter, name, data (base64)}
     POST /api/file/decrypt  .aesm file -> the original    {key, data (base64)}
+    POST /api/birthday/paradox   random values until a repeat   {bits}
+    POST /api/birthday/aes       truncated AES outputs until a match  {bits, key | keyBits}
+    POST /api/birthday/analysis  empirical vs theoretical probability  {bits, trials, keySizes}
+    POST /api/birthday/cbc       CBC ciphertext collision (16-bit toy cipher)  {message, key}
 """
 
 import base64
 from typing import Callable, Dict, Tuple
 
 from . import __version__
+from . import birthday as bd
 from . import explain as ex
 from . import filecrypt as fc
 from .padding import PaddingError, pad
@@ -127,6 +132,36 @@ def _file_decrypt(b: dict) -> dict:
     return out
 
 
+def _bd_paradox(b: dict) -> dict:
+    return bd.paradox(b.get("bits", 16))
+
+
+def _bd_key(b: dict) -> bytes:
+    if b.get("key"):
+        return ex.parse_key(b["key"])
+    kb = int(b.get("keyBits", 128))
+    if kb not in bd.KEY_SIZES:
+        raise ValueError("Key size must be 128, 192 or 256 bits.")
+    import secrets
+    return secrets.token_bytes(kb // 8)
+
+
+def _bd_aes(b: dict) -> dict:
+    key = _bd_key(b)
+    out = bd.aes_collision(b.get("bits", 16), key)
+    out["key"] = key.hex()
+    return out
+
+
+def _bd_analysis(b: dict) -> dict:
+    return bd.analysis(b.get("bits", 16), b.get("trials"), b.get("keySizes") or bd.KEY_SIZES)
+
+
+def _bd_cbc(b: dict) -> dict:
+    key = ex.parse_key(b["key"]) if b.get("key") else b""
+    return bd.cbc_collision(b.get("message", ""), key)
+
+
 ROUTES: Dict[Tuple[str, str], Callable[[dict], dict]] = {
     ("GET", "/api/version"): _version,
     ("GET", "/api/sbox"): _sbox,
@@ -137,6 +172,10 @@ ROUTES: Dict[Tuple[str, str], Callable[[dict], dict]] = {
     ("POST", "/api/image"): _image,
     ("POST", "/api/file/encrypt"): _file_encrypt,
     ("POST", "/api/file/decrypt"): _file_decrypt,
+    ("POST", "/api/birthday/paradox"): _bd_paradox,
+    ("POST", "/api/birthday/aes"): _bd_aes,
+    ("POST", "/api/birthday/analysis"): _bd_analysis,
+    ("POST", "/api/birthday/cbc"): _bd_cbc,
 }
 
 PADDING_MESSAGE = ("The padding is invalid after decryption. This usually means a wrong key, wrong "

@@ -48,6 +48,10 @@ App.pages.quiz = (() => {
       why: "For Nk = 8, words with i mod 8 = 4 go through SubWord too, so every part of the long key gets mixed.", link: "#keys" },
     { q: "Which two steps provide diffusion?", a: ["ShiftRows and MixColumns", "SubBytes and AddRoundKey", "Only SubBytes", "Only AddRoundKey"], c: 0,
       why: "ShiftRows moves bytes between columns and MixColumns mixes each column, so every byte soon depends on all the others.", link: "#home" },
+    { q: "About how many blocks can AES encrypt under one key before two ciphertext blocks are likely to collide?", a: ["2^32", "2^64", "2^128", "2^256 for AES-256"], c: 1,
+      why: "The birthday bound is about the square root of the number of possible blocks: √(2^128) = 2^64, for every key size.", link: "#lab" },
+    { q: "Why does AES-256 not raise the birthday bound compared to AES-128?", a: ["It does: 2^128 blocks", "The bound depends on the block size, which is 128 bits for both", "AES-256 uses fewer rounds", "Because the IV is zero"], c: 1,
+      why: "Collisions are between ciphertext blocks, so only the 128-bit block size matters, not the key.", link: "#lab" },
   ];
   /* ---------------------------------------------------------------- questions made fresh each time */
   const rnd = (n) => Math.floor(Math.random() * n);

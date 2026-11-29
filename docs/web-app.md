@@ -106,7 +106,10 @@ Pick a mode, type a message, and encrypt or decrypt. The page shows:
    wrong in each block, for every mode.
 3. **What a zero IV gives away.** Two similar messages are encrypted and identical ciphertext blocks
    are highlighted.
-4. **The five modes side by side.** A comparison table.
+4. **Birthday attack simulator.** The birthday paradox with 8/16/24-bit values, collisions of
+   truncated AES outputs, empirical vs theoretical collision probability for AES-128/192/256 (an
+   SVG chart), and a CBC ciphertext collision with a toy 16-bit block cipher that reveals
+   P<sub>i</sub> ⊕ P<sub>j</sub>. Truncation keeps it fast; it simulates the bound, it does not attack AES.
 
 ![ECB picture experiment](images/lab-ecb-picture.png)
 
@@ -120,6 +123,10 @@ Pick a mode, type a message, and encrypt or decrypt. The page shows:
 | POST | `/api/mode` | `mode`, `operation`, `key`, `data`, `dataFormat`, `counter` | output, padding, one record per block |
 | POST | `/api/bitflip` | `key`, `message`, `byte`, `bit`, `counter` | damaged bits per block for each mode |
 | POST | `/api/image` | `mode`, `key`, `pixels` (base64), `counter` | encrypted pixels (base64) |
+| POST | `/api/birthday/paradox` | `bits` (8/16/24) | draws until the first repeat, the values, theory |
+| POST | `/api/birthday/aes` | `bits`, `key` or `keyBits` | the two plaintexts and ciphertexts whose truncated outputs match |
+| POST | `/api/birthday/analysis` | `bits`, `trials`, `keySizes` | empirical and theoretical probability on a grid of n |
+| POST | `/api/birthday/cbc` | `message`, `key` | the colliding pair and the leaked P<sub>i</sub> ⊕ P<sub>j</sub> |
 
 Errors come back as HTTP 400 with `{"error": "..."}`, for example for a wrong key length or bad padding
 after decrypting with the wrong key.
