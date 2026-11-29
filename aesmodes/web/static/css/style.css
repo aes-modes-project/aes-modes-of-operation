@@ -784,3 +784,42 @@ button .ic, a .ic, span > .ic { margin-right: 6px; }
 .go:hover, .btn.primary:hover, .learn-hero .btn.big:hover { filter: brightness(1.07); background: linear-gradient(135deg, var(--CBC), var(--OFB)); }
 #page-tool.decrypting .go, #page-tool.decrypting .go:hover { background: linear-gradient(135deg, var(--CFB), var(--OFB)); }
 [data-theme="dark"] .go, [data-theme="dark"] .btn.primary, [data-theme="dark"] .learn-hero .btn.big { color: #15171c; }
+
+/* =================================================================
+   v0.12 - page headers, less clutter
+   ================================================================= */
+/* page header: pastel icon tile, small label, title, one line */
+.page-head.ph { display: flex; align-items: center; gap: 18px; margin: 4px 0 22px; }
+.ph-ic { width: 60px; height: 60px; border-radius: 18px; display: grid; place-items: center; flex-shrink: 0;
+  background: var(--cb); color: var(--c); box-shadow: var(--shadow); }
+.ph-ic .ic { width: 30px; height: 30px; stroke-width: 1.6; margin: 0; }
+.ph-kicker { display: block; font-size: 12.5px; letter-spacing: .8px; text-transform: uppercase; color: var(--muted); }
+.page-head.ph h1 { margin: 0 0 2px; font-size: 32px; }
+.page-head.ph .lead { margin: 0; font-size: 17px; color: var(--muted); }
+
+/* section titles: no numbers, a small pastel bar instead */
+.paper > h2 .secnum, .paper h2 > .secnum { display: none; }
+.paper > h2 { display: flex; align-items: center; gap: 10px; }
+.paper > h2::before { content: ""; width: 5px; height: 20px; border-radius: 3px; flex-shrink: 0;
+  background: linear-gradient(180deg, var(--CBC), var(--CFB)); }
+
+/* sub-menu as soft pills */
+.subnav a { border-radius: 999px; padding: 5px 13px; }
+.subnav a:hover { background: var(--sheet); }
+
+/* footer: one quiet line */
+.foot { font-size: 13.5px; color: var(--muted); text-align: center; padding: 22px 16px 30px; border-top: 1px solid var(--rule); }
+.foot a { color: var(--muted); }
+
+/* cards fade in when a page opens */
+.page.active .paper, .page.active .lesson, .page.active .mode-card, .page.active .res { animation: rise .35s ease both; }
+.page.active .lesson:nth-child(2), .page.active .res:nth-child(2) { animation-delay: .03s; }
+.page.active .lesson:nth-child(3), .page.active .res:nth-child(3) { animation-delay: .06s; }
+.page.active .lesson:nth-child(4) { animation-delay: .09s; }
+.page.active .lesson:nth-child(5) { animation-delay: .12s; }
+.page.active .lesson:nth-child(6) { animation-delay: .15s; }
+.page.active .lesson:nth-child(7) { animation-delay: .18s; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .page.active * { animation: none !important; } }
+@media (max-width: 600px) { .ph-ic { width: 48px; height: 48px; border-radius: 14px; } .page-head.ph h1 { font-size: 26px; } }
+.learn-hero h1 { background: linear-gradient(90deg, var(--CBC) 10%, var(--CFB) 50%, var(--CTR) 90%); -webkit-background-clip: text; background-clip: text; }

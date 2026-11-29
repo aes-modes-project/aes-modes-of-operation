@@ -106,3 +106,13 @@ def test_site_has_no_emoji_and_no_course_code():
         text = f.read_text(encoding="utf-8")
         assert not emoji.search(text), f"emoji in {f.name}"
         assert "EECE" not in text and "Project 8" not in text, f"course code in {f.name}"
+
+
+@pytest.mark.parametrize("mode", ["ECB", "CBC", "CFB", "OFB", "CTR"])
+def test_picture_experiment_matches_the_teaching_code(mode):
+    """The ECB-picture experiment uses the fast AES; it must give the same bytes as the modes."""
+    import os
+    from aesmodes import encrypt
+    from aesmodes.explain import encrypt_image
+    key, pixels = bytes.fromhex(KEY), os.urandom(3000)
+    assert encrypt_image(mode, key, pixels, "1") == encrypt(mode, key, pixels, counter="1").output[:3000]

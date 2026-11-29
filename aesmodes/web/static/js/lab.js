@@ -23,7 +23,7 @@ App.pages.lab = (() => {
 
   function run() {
     source = source || drawDefaultImage();
-    showImages({});
+    runImages();                     // show the ECB picture straight away
     runFlip(); runIV();
   }
 
@@ -95,7 +95,7 @@ App.pages.lab = (() => {
     const enc = {};
     try {
       for (const m of MODES) {
-        status.innerHTML = `<span class="spinner"></span> encrypting with ${m}… (${SIZE * SIZE / 16} AES blocks in Python)`;
+        status.innerHTML = `<span class="spinner"></span> encrypting with ${m}…`;
         const r = await api("/api/image", { mode: m, key: App.state.key, counter: "1", pixels: b64(source) });
         enc[m] = unb64(r.pixels);
         showImages(enc);
@@ -127,7 +127,7 @@ App.pages.lab = (() => {
     });
     $("#flip-table").innerHTML = "";
     $("#flip-table").append(
-      el("p", { class: "muted", html: `Flipping bit ${r.bit} of byte ${r.byte}, which is in ciphertext block <b>${r.block + 1}</b> (marked ▼). Hover a cell to see the original and damaged block.` }),
+      el("p", { class: "muted", html: `Bit ${r.bit} of byte ${r.byte} flipped (block <b>${r.block + 1}</b>, marked ▼). Hover a cell for details.` }),
       grid);
   }
 
@@ -152,8 +152,8 @@ App.pages.lab = (() => {
             el("td", { class: "c" }, `${same.filter(Boolean).length} of ${A.length}`));
         })));
       out.innerHTML = "";
-      out.append(el("p", { class: "caption", html: "<b>Table 2.</b> Red blocks are identical in both ciphertexts." }), t,
-        el("p", { class: "why", html: "Because the IV (and the CTR counter) is the same for both messages, every mode reveals that the two messages <b>start the same way</b>. In ECB, the identical blocks after the difference also show up. In OFB and CTR, the same keystream is reused, so C<sub>A</sub> ⊕ C<sub>B</sub> = P<sub>A</sub> ⊕ P<sub>B</sub>. That's why real systems use a fresh random IV or nonce for every message." }));
+      out.append(t,
+        el("p", { class: "why", html: "Same IV, same start: every mode shows that both messages <b>begin the same way</b>. Real systems use a fresh random IV every time." }));
     } catch (err) { out.textContent = err.message; }
   }
 
@@ -174,7 +174,7 @@ App.pages.lab = (() => {
       el("thead", {}, el("tr", {}, el("th", {}, ""), MODES.map((m) => el("th", { class: "c" }, el("span", { class: `mode-chip m-${m}` }, m))))),
       el("tbody", {}, rows.map(([k, vals, isTex]) => el("tr", {}, el("td", { class: "muted" }, k),
         vals.map((v) => el("td", { class: "c" }, isTex ? tex(v) : v))))));
-    $("#cmp-table").append(el("p", { class: "caption", html: "<b>Table 3.</b> Properties of the five modes (every row is checked by a test in <code>tests/test_modes.py</code>)." }), t);
+    $("#cmp-table").append(t);
   }
 
   return { init, run };

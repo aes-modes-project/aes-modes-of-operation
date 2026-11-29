@@ -21,7 +21,7 @@ from .modes import (
     encrypt,
     split_blocks,
 )
-from .padding import BLOCK_SIZE, padding_bytes
+from .padding import BLOCK_SIZE, pad, padding_bytes
 
 Matrix = List[List[str]]
 
@@ -273,7 +273,15 @@ def encrypt_image(mode: str, key: bytes, pixels: bytes, counter=None) -> bytes:
     """Encrypt raw pixel bytes and return exactly len(pixels) bytes (padding dropped) for display."""
     if len(pixels) > 200_000:
         raise ValueError("Image too large for the demo.")
-    return encrypt(mode, key, pixels, counter=counter).output[:len(pixels)]
+    # The fast table-based AES (fastaes.py, tested to give the same bytes as aes_core.py),
+    # so the 1024-block picture appears instantly when the Experiments page opens.
+    from .filecrypt import ModeStream, stream_apply
+    mode = mode.upper()
+    if mode not in MODE_NAMES:
+        raise ValueError(f"Unknown mode '{mode}'.")
+    stream = ModeStream(mode, key, counter=counter_to_int(counter or 1)) if mode == "CTR" \
+        else ModeStream(mode, key, iv=bytes(BLOCK_SIZE))
+    return stream_apply(stream, pad(pixels))[:len(pixels)]
 
 
 __all__ = [

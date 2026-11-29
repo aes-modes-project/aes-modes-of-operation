@@ -9,7 +9,7 @@ const MODE_GUIDE = {
     tag: "block by block",
     name: "Electronic Codebook",
     short: "Each block encrypted on its own",
-    hint: "Simplest mode, but identical blocks give identical ciphertext, so patterns leak. Fine for learning; never for real messages.",
+    hint: "Simplest mode, but identical blocks stay identical, so patterns leak. Never use it for real data.",
     warn: true,
     needsIV: "No IV",
     pros: [
@@ -31,7 +31,7 @@ const MODE_GUIDE = {
     tag: "chained blocks",
     name: "Cipher Block Chaining",
     short: "XOR with the previous ciphertext",
-    hint: "Each block depends on every block before it, so repeated blocks are hidden. Needs a fresh random IV in real use (the project spec fixes it to zero).",
+    hint: "Each block is chained to the one before it, so repeated blocks are hidden.",
     needsIV: "IV (zero in this project)",
     pros: [
       "Hides repeated plaintext blocks",
@@ -52,7 +52,7 @@ const MODE_GUIDE = {
     tag: "cipher feedback",
     name: "Cipher Feedback",
     short: "Encrypt the previous ciphertext",
-    hint: "Turns AES into a self-synchronising stream cipher. Decryption also uses AES encryption.",
+    hint: "Turns AES into a stream cipher by encrypting the previous ciphertext.",
     needsIV: "IV (zero in this project)",
     pros: [
       "Only needs AES encryption, never the inverse cipher",
@@ -73,7 +73,7 @@ const MODE_GUIDE = {
     tag: "output feedback",
     name: "Output Feedback",
     short: "Keystream from repeated encryption",
-    hint: "AES keeps encrypting its own output to make a keystream. Bit errors don't spread, but the IV must never repeat with the same key.",
+    hint: "Builds a keystream from AES's own output, so bit errors don't spread.",
     needsIV: "IV (zero in this project)",
     pros: [
       "Bit errors don't spread: one flipped bit = one wrong bit",
@@ -94,7 +94,7 @@ const MODE_GUIDE = {
     tag: "counter",
     name: "Counter",
     short: "Encrypt a counter",
-    hint: "AES encrypts a counter that goes up by one per block. Fully parallel and the basis of AES-GCM. You choose the starting counter.",
+    hint: "Encrypts a counter: fast, parallel, and the core of modern AES-GCM.",
     needsIV: "Initial counter (you choose)",
     pros: [
       "Encryption and decryption are fully parallel",

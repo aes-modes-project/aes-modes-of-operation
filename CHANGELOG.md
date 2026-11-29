@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here, one entry per development step.
 
+## [0.12.0] – Lighter pages
+### Changed
+- **Learn AES** comes first in the top bar, then **Encrypt & Decrypt**.
+- Every page opens with a small header: a pastel icon, "Lesson N", the title and one short line.
+- Much less text: section numbers removed, long paragraphs cut to one line, shorter mode
+  descriptions, compact Compare cards (top three pros and cons), a one-line footer.
+- The ECB picture is encrypted as soon as Experiments opens (with the fast AES, which gives
+  the same bytes; a test checks it).
+- Cards fade in gently when a page opens (turned off for people who prefer reduced motion).
+
 ## [0.11.0] – A fresh look, files on the same page, installable app
 ### Changed
 - New look: pastel accents on cool greys, softer cards, a gradient title and logo, and a

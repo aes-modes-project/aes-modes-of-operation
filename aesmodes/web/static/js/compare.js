@@ -27,11 +27,9 @@ App.pages.compare = (() => {
       const g = MODE_GUIDE[m];
       cards.append(el("article", { class: "mode-card", id: `card-${m}`, style: `--c: var(--${m})` },
         el("header", {}, el("span", { class: `mode-chip m-${m}` }, m), el("h3", {}, g.name), el("p", { class: "muted" }, g.short)),
-        el("p", { class: "mc-iv" }, el("b", {}, "Needs: "), g.needsIV),
-        el("h4", { class: "pc-yes" }, "Advantages"), el("ul", { class: "pros" }, g.pros.map((t) => el("li", {}, t))),
-        el("h4", { class: "pc-no" }, "Disadvantages"), el("ul", { class: "cons" }, g.cons.map((t) => el("li", {}, t))),
+        el("h4", { class: "pc-yes" }, "Advantages"), el("ul", { class: "pros" }, g.pros.slice(0, 3).map((t) => el("li", {}, t))),
+        el("h4", { class: "pc-no" }, "Disadvantages"), el("ul", { class: "cons" }, g.cons.slice(0, 3).map((t) => el("li", {}, t))),
         el("p", { class: "mc-use" }, el("b", {}, "Used for: "), g.use),
-        el("p", { class: "mc-use" }, el("b", {}, "Avoid for: "), g.avoid),
         el("div", { class: "mc-actions" },
           el("button", { class: "btn small primary", onclick: () => App.pages.tool.open({ operation: "encrypt", mode: m, data: "Meet me at the library at 5pm. Bring the notes!" }) }, `Try ${m} →`),
           el("a", { class: "btn small", href: "#modes", onclick: () => App.pages.modes.load({ mode: m, op: "encrypt", data: "Hello, AES modes! This message is longer than one block.", fmt: "text" }) }, "See it block by block"))));

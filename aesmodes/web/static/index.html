@@ -82,8 +82,8 @@
     <span class="brand-text"><b>AES Modes of Operation</b><small>Encrypt · Decrypt · Learn</small></span>
   </a>
   <nav class="primary-nav" aria-label="Main">
-    <a href="#tool" data-group="use"><svg class="ic"><use href="#i-lock"/></svg>Encrypt &amp; Decrypt</a>
     <a href="#home" data-group="learn"><svg class="ic"><use href="#i-book"/></svg>Learn AES</a>
+    <a href="#tool" data-group="use"><svg class="ic"><use href="#i-lock"/></svg>Encrypt &amp; Decrypt</a>
   </nav>
   <div class="top-actions">
     <button class="icon-btn" id="install-btn" type="button" hidden title="Install as an app on this device"><svg class="ic"><use href="#i-install"/></svg><span>Install app</span></button>
@@ -107,10 +107,11 @@
 <!-- =============================================================== TOOL (Use AES) -->
 <section class="page" id="page-tool">
   <div class="tool-head">
-    <div>
-      <h1>Encrypt &amp; decrypt with AES</h1>
-      <p class="lead">Choose a mode, use or generate a key, and go. Curious what happens inside?
-        <a href="#home">Learn AES step by step →</a></p>
+    <div class="page-head ph" style="margin:0">
+      <span class="ph-ic" style="--c: var(--CBC); --cb: var(--sub-bg)"><svg class="ic"><use href="#i-lock"/></svg></span>
+      <div><span class="ph-kicker">Use AES</span>
+      <h1>Encrypt &amp; decrypt</h1>
+      <p class="lead">Pick a mode and a key, then go. <a href="#home">How does it work? →</a></p></div>
     </div>
     <div class="seg big t-op" id="t-op" role="tablist">
       <button data-v="encrypt" class="on"><svg class="ic"><use href="#i-lock"/></svg>Encrypt</button><button data-v="decrypt"><svg class="ic"><use href="#i-unlock"/></svg>Decrypt</button>
@@ -144,7 +145,7 @@
       <div class="t-step"><span class="t-n">3</span><h2 id="t-step3-title">Initial vector (IV)</h2></div>
       <div id="t-iv-box">
         <input class="mono t-input" value="00000000000000000000000000000000" readonly aria-label="IV">
-        <p class="t-small">Fixed to zeros, as the project specification requires. Real systems use a fresh random IV for every message.</p>
+        <p class="t-small">All zeros, as the project specification requires.</p>
       </div>
       <div id="t-ctr-box" hidden>
         <div class="t-keyrow">
@@ -152,7 +153,7 @@
           <button class="btn" id="t-ctr-rand" type="button" title="Random initial counter" aria-label="Random counter"><svg class="ic"><use href="#i-shuffle"/></svg></button>
           <button class="btn" id="t-ctr-reset" type="button" title="Back to 1">1</button>
         </div>
-        <p class="t-small">You choose the starting counter T₁. The receiver needs the same value to decrypt.</p>
+        <p class="t-small">Your starting counter. Decrypting needs the same one.</p>
       </div>
       <p class="t-small" id="t-ecb-box" hidden>ECB uses no IV: every block is encrypted on its own.</p>
     </div>
@@ -189,8 +190,7 @@
         <button class="go" id="t-run"><svg class="ic"><use href="#i-lock"/></svg>Encrypt</button>
         <button class="btn" id="t-swap" type="button" title="Switch between encrypt and decrypt (uses the result as the new input)"><svg class="ic"><use href="#i-swap"/></svg>Swap</button>
       </div>
-      <label class="t-auto"><input type="checkbox" id="t-auto"> Auto copy &amp; paste
-        <span class="t-small">· results go to your clipboard, and Decrypt pastes a copied ciphertext</span></label>
+      <label class="t-auto" title="Results go to your clipboard, and Decrypt pastes a copied ciphertext"><input type="checkbox" id="t-auto"> Auto copy &amp; paste</label>
       <p class="error" id="t-error" hidden></p>
 
       <div class="t-out" id="t-out-wrap" hidden>
@@ -235,7 +235,6 @@
     <span><svg class="ic"><use href="#i-pointer"/></svg>Select a ciphertext, <b>right-click → Decrypt this</b></span>
     <span><svg class="ic"><use href="#i-keyboard"/></svg><kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs it</span>
     <span><svg class="ic"><use href="#i-scale"/></svg>Not sure which mode? <a href="#compare">Compare them</a></span>
-    <span><svg class="ic"><use href="#i-info"/></svg>Educational use only</span>
   </p>
 </section>
 
@@ -260,7 +259,7 @@
   <article class="paper what-aes">
     <div>
       <h2>What AES does</h2>
-      <p>AES scrambles a <b>16-byte block</b> with a secret key by repeating four simple steps, round after round.</p>
+      <p>AES scrambles a <b>16-byte block</b> with a key by repeating four steps.</p>
       <ul class="op-legend">
         <li><span class="op-tag op-sub">SubBytes</span> swaps every byte for another one</li>
         <li><span class="op-tag op-shift">ShiftRows</span> slides each row to the left</li>
@@ -280,7 +279,7 @@
   <div class="two-col">
     <article class="paper">
       <h2>Why we need modes</h2>
-      <p>Real messages are longer than 16 bytes. A <em>mode of operation</em> decides how the blocks are linked:</p>
+      <p>Messages are longer than 16 bytes. A <em>mode</em> decides how the blocks are linked:</p>
       <ul class="modes-list">
         <li><b class="mode-chip m-ECB">ECB</b> each block on its own</li>
         <li><b class="mode-chip m-CBC">CBC</b> chained to the previous block</li>
@@ -306,11 +305,11 @@
 
 <!-- =============================================================== AES -->
 <section class="page" id="page-aes">
-  <div class="page-head">
-    <h1><span class="secnum">1</span>How AES works</h1>
-    <p class="lead">Encrypt one 16-byte block with a 128-, 192- or 256-bit key and step through every
-      intermediate state (<span id="aes-nsteps">41</span> for this key). Use the buttons, the timeline
-      or your keyboard's <kbd>←</kbd> <kbd>→</kbd> keys.</p>
+  <div class="page-head ph">
+    <span class="ph-ic" style="--c: var(--sub); --cb: var(--sub-bg, var(--soft2))"><svg class="ic"><use href="#i-layers"/></svg></span>
+    <div><span class="ph-kicker">Lesson 1</span>
+    <h1>How AES works</h1>
+    <p class="lead">One block, round by round. Use ▶ or the <kbd>←</kbd> <kbd>→</kbd> keys.<span id="aes-nsteps" hidden>41</span></p></div>
   </div>
 
   <div class="controls paper">
@@ -345,8 +344,7 @@
 
   <div class="paper">
     <h2><span class="secnum">1.1</span>The journey of the state</h2>
-    <p class="muted">The state at the end of each round. Colors follow the byte values, so you can
-      watch the plaintext's structure dissolve. Click a round to jump to it.</p>
+    <p class="muted">The state after each round. Click one to jump there.</p>
     <div class="journey" id="aes-journey"></div>
     <p class="result-line">Ciphertext&nbsp; <code id="aes-ct" class="mono big"></code></p>
   </div>
@@ -354,11 +352,11 @@
 
 <!-- =============================================================== KEYS -->
 <section class="page" id="page-keys">
-  <div class="page-head">
-    <h1><span class="secnum">2</span>Key expansion</h1>
-    <p class="lead" id="keys-lead">AES needs one round key per round plus one before the first round.
-      The key schedule stretches the key into four-byte words; round key <i>r</i> is
-      <i>w</i><sub>4r</sub>…<i>w</i><sub>4r+3</sub>.</p>
+  <div class="page-head ph">
+    <span class="ph-ic" style="--c: var(--ark); --cb: var(--ark-bg, var(--soft2))"><svg class="ic"><use href="#i-key"/></svg></span>
+    <div><span class="ph-kicker">Lesson 2</span>
+    <h1>Key expansion</h1>
+    <p class="lead"><span id="keys-lead">One key becomes a round key for every round.</span></p></div>
   </div>
   <div class="controls paper">
     <label class="field grow"><span>Key <i>K</i> (32, 48 or 64 hex digits)</span>
@@ -369,7 +367,6 @@
   <div class="two-col keys-layout">
     <div class="paper">
       <h2><span class="secnum">2.1</span>All <span id="keys-count">44</span> words</h2>
-      <p class="muted">Click any word to see how it was computed.</p>
       <div id="keys-grid" class="keys-grid"></div>
     </div>
     <div class="paper" id="keys-detail"></div>
@@ -378,10 +375,11 @@
 
 <!-- =============================================================== MODES -->
 <section class="page" id="page-modes">
-  <div class="page-head">
-    <h1><span class="secnum">3</span>Modes of operation</h1>
-    <p class="lead">Encrypt or decrypt a whole message. The diagram shows every block with its real
-      values; click a block to see its computation.</p>
+  <div class="page-head ph">
+    <span class="ph-ic" style="--c: var(--key); --cb: var(--key-bg, var(--soft2))"><svg class="ic"><use href="#i-link"/></svg></span>
+    <div><span class="ph-kicker">Lesson 3</span>
+    <h1>Modes of operation</h1>
+    <p class="lead">Encrypt a message and follow every block. Click a block for details.</p></div>
   </div>
 
   <div class="mode-tabs" id="mode-tabs"></div>
@@ -419,18 +417,16 @@
 
 <!-- =============================================================== LAB -->
 <section class="page" id="page-lab">
-  <div class="page-head">
-    <h1><span class="secnum">4</span>Experiments</h1>
-    <p class="lead">Three experiments that show what the formulas mean in practice. All use the key
-      from the other pages.</p>
+  <div class="page-head ph">
+    <span class="ph-ic" style="--c: var(--shift); --cb: var(--shift-bg, var(--soft2))"><svg class="ic"><use href="#i-flask"/></svg></span>
+    <div><span class="ph-kicker">Lesson 4</span>
+    <h1>Experiments</h1>
+    <p class="lead">See what the modes really do.</p></div>
   </div>
 
   <div class="paper">
     <h2><span class="secnum">4.1</span>The ECB picture problem</h2>
-    <p>An image is just bytes. Below, the same picture is encrypted with each mode, and the encrypted
-      bytes are drawn back as pixels. ECB turns equal 16-byte blocks into equal ciphertext blocks, so
-      large areas of one color keep their shape. The other modes chain or randomize the blocks, so you
-      only see noise.</p>
+    <p>The same picture, encrypted with each mode. <b>ECB keeps the shape</b>; the others turn it into noise.</p>
     <div class="lab-controls">
       <button class="btn primary" id="img-run">Encrypt the picture</button>
       <label class="btn">Use your own image…<input type="file" id="img-file" accept="image/*" hidden></label>
@@ -441,8 +437,7 @@
 
   <div class="paper">
     <h2><span class="secnum">4.2</span>Flip one bit: error propagation</h2>
-    <p>Encrypt a message, flip <em>one</em> bit of the ciphertext (as a noisy channel might), then
-      decrypt. Each cell shows how many plaintext bits came out wrong in that block.</p>
+    <p>Flip <em>one</em> bit of the ciphertext and see how much of the message breaks.</p>
     <div class="controls inline">
       <label class="field grow2">Message
         <input id="flip-msg" value="Four score and seven years ago our fathers brought forth on this continent"></label>
@@ -458,9 +453,7 @@
 
   <div class="paper">
     <h2><span class="secnum">4.3</span>What a zero IV gives away</h2>
-    <p>The specification fixes the IV to zeros. That makes results reproducible, but it also means
-      <em>the same message always gives the same ciphertext</em>, and two messages that start the same
-      way share ciphertext blocks. Compare two messages below; matching ciphertext blocks are highlighted.</p>
+    <p>Two similar messages, same zero IV: <b>red blocks</b> are identical in both ciphertexts.</p>
     <div class="controls inline">
       <label class="field grow2">Message A <input id="iv-a" value="Meet me at the library at 5pm. Bring the notes!"></label>
       <label class="field grow2">Message B <input id="iv-b" value="Meet me at the library at 7pm. Bring the notes!"></label>
@@ -473,17 +466,18 @@
 
 <!-- =============================================================== COMPARE -->
 <section class="page" id="page-compare">
-  <div class="page-head">
-    <h1><span class="secnum">5</span>Compare the modes</h1>
-    <p class="lead">Every mode trades something for something else. Here are the advantages and
-      disadvantages of each, a table of their properties, and a helper to pick one for your needs.</p>
+  <div class="page-head ph">
+    <span class="ph-ic" style="--c: var(--mix); --cb: var(--mix-bg, var(--soft2))"><svg class="ic"><use href="#i-scale"/></svg></span>
+    <div><span class="ph-kicker">Lesson 5</span>
+    <h1>Compare the modes</h1>
+    <p class="lead">Pros, cons, and which one to use.</p></div>
   </div>
 
   <div class="mode-cards" id="cmp-cards"></div>
 
   <div class="paper">
     <h2><span class="secnum">5.1</span>Which mode fits my needs?</h2>
-    <p class="muted">Tick what your application needs. Every mode must also hide repeated blocks, which rules out ECB.</p>
+    <p class="muted">Tick what you need.</p>
     <div class="picker">
       <div id="picker-q"></div>
       <div><div id="picker-out"></div><p class="picker-sum" id="picker-sum"></p></div>
@@ -497,20 +491,17 @@
 
   <div class="paper">
     <h2><span class="secnum">5.3</span>Beyond these five modes</h2>
-    <p>None of the five modes protects <em>integrity</em>: an attacker can change the ciphertext and the
-      receiver decrypts it without noticing (in OFB and CTR, flipping a ciphertext bit flips exactly the same
-      plaintext bit). Real systems therefore use <b>authenticated encryption</b>, for example
-      <b>AES-GCM</b> (CTR mode plus an authentication tag), with a fresh random IV or nonce for every message.
-      The project's <a href="https://aes-modes-project.github.io/aes-modes-of-operation/encryptor/" target="_blank" rel="noopener">AES Encryptor</a>
-      adds an HMAC-SHA256 tag for the same reason.</p>
+    <p>None of these modes detects <em>tampering</em>. Real systems use <b>authenticated encryption</b> such as <b>AES-GCM</b> (CTR plus a tag) with a fresh random IV every time. This site's file encryption adds an HMAC tag for the same reason.</p>
   </div>
 </section>
 
 <!-- =============================================================== QUIZ -->
 <section class="page" id="page-quiz">
-  <div class="page-head">
-    <h1><span class="secnum">6</span>Test yourself</h1>
-    <p class="lead">Twelve questions on AES and the modes. Each answer is explained, with a link back to the page that covers it.</p>
+  <div class="page-head ph">
+    <span class="ph-ic" style="--c: var(--ok); --cb: var(--ok-bg)"><svg class="ic"><use href="#i-check"/></svg></span>
+    <div><span class="ph-kicker">Lesson 6</span>
+    <h1>Test yourself</h1>
+    <p class="lead">Twelve quick questions, each explained.</p></div>
   </div>
   <div class="quiz-progress paper"><div class="qp-bar"><i id="quiz-bar"></i></div><span id="quiz-score"></span>
     <button class="btn small" id="quiz-reset" type="button">Start over</button></div>
@@ -519,9 +510,11 @@
 
 <!-- =============================================================== RESOURCES -->
 <section class="page" id="page-resources">
-  <div class="page-head">
-    <h1><span class="secnum">7</span>Videos &amp; courses</h1>
-    <p class="lead">Hand-picked material to go further. Links open in a new tab.</p>
+  <div class="page-head ph">
+    <span class="ph-ic" style="--c: var(--xor); --cb: var(--xor-bg, var(--soft2))"><svg class="ic"><use href="#i-play"/></svg></span>
+    <div><span class="ph-kicker">Lesson 7</span>
+    <h1>Videos &amp; courses</h1>
+    <p class="lead">The best places to keep learning.</p></div>
   </div>
 
   <h2 class="res-h"><svg class="ic"><use href="#i-play"/></svg>Videos</h2>
@@ -567,10 +560,9 @@
 </main>
 
 <footer class="foot">
-  AES-128/192/256 (FIPS-197) and the five modes of operation (NIST SP 800-38A), implemented from scratch.
-  Educational use only. <span id="version"></span><br>
-  Built by Nour Alkhatib, Christy Khaddaa, Carla Doumit and Andrew Sleiman ·
-  <a href="https://github.com/aes-modes-project/aes-modes-of-operation" target="_blank" rel="noopener">Source code on GitHub</a>
+  Built from scratch by Nour Alkhatib, Christy Khaddaa, Carla Doumit and Andrew Sleiman ·
+  <a href="https://github.com/aes-modes-project/aes-modes-of-operation" target="_blank" rel="noopener">Source code</a>
+  · Educational use only <span id="version"></span>
 </footer>
 </body>
 </html>

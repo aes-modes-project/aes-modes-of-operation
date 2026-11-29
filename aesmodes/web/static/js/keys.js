@@ -27,11 +27,7 @@ App.pages.keys = (() => {
     const nk = words[0].nk, n = words.length, nr = n / 4 - 1, bits = nk * 32;
     $("#keys-count").textContent = n;
     $("#keys-lead").innerHTML =
-      `AES-${bits} runs ${nr} rounds, so it needs <b>${nr + 1} round keys</b>: one before the first round plus one per round. ` +
-      `The key schedule stretches the ${nk * 4}-byte key (<i>N</i><sub>k</sub> = ${nk} words) into <b>${n} four-byte words</b> ` +
-      `<i>w</i><sub>0</sub>…<i>w</i><sub>${n - 1}</sub>; round key <i>r</i> is <i>w</i><sub>4r</sub>…<i>w</i><sub>4r+3</sub>.` +
-      (nk === 6 ? " With AES-192 the key is 6 words long, so the key itself spans round key 0 and half of round key 1." : "") +
-      (nk === 8 ? " With AES-256 the key is 8 words long and fills round keys 0 and 1; an extra SubWord step is added halfway through each group of 8 words." : "");
+      `Your ${bits}-bit key grows into <b>${nr + 1} round keys</b>, one for each round. Click any word to see how it is made.`;
   }
 
   function renderGrid() {
