@@ -1,5 +1,6 @@
 # Runs the tests, then publishes the learning app to GitHub Pages.
 #
+# Every pull request to main: run the tests (nothing is published).
 # Every push to main:
 #   1. test   - installs the requirements and runs all tests (pytest)
 #   2. deploy - builds the web version (tools/build_site.py) and publishes it to
@@ -12,6 +13,8 @@ name: Tests and web version
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -20,7 +23,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'pages' }}
   cancel-in-progress: true
 
 env:
@@ -39,6 +42,7 @@ jobs:
 
   deploy:
     needs: test
+    if: github.event_name != 'pull_request'     # pull requests are only tested, never published
     runs-on: ubuntu-latest
     environment:
       name: github-pages
