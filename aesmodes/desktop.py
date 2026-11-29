@@ -1,7 +1,12 @@
-"""Andrew's desktop GUI for the team's AES modes implementation.
+"""desktop.py - a desktop app for the AES modes (written by Andrew Sleiman).
 
-Launch from the repository root with: python andrew_gui.py
-This is an optional Tkinter desktop interface; it does not replace the Flask learning app.
+A Tkinter window to encrypt and decrypt with any of the five modes and any key size,
+built on the project's own aesmodes package. Run it with:
+
+    python -m aesmodes.desktop
+
+It is an extra way in, next to the web app (python -m aesmodes.web); it needs Tkinter,
+which comes with the python.org installers for macOS and Windows.
 """
 import tkinter as tk
 from tkinter import ttk, messagebox

@@ -5,6 +5,7 @@ Tests for the shared request handlers (aesmodes/api.py) and the web-version buil
 """
 
 import ast
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -51,8 +52,10 @@ def test_every_route_answers():
         assert handle(method, path, bodies.get(path, {}))[0] == 200, path
 
 
-WEB_FILES = ["__init__.py", "aes_core.py", "padding.py", "modes.py", "explain.py", "api.py",
-             "fastaes.py", "filecrypt.py"]
+sys.path.insert(0, str(ROOT / "tools"))
+from build_site import browser_py_files  # noqa: E402
+
+WEB_FILES = browser_py_files()   # every module the browser loads (all but __main__/desktop)
 
 
 def test_browser_files_use_only_the_standard_library():
@@ -84,6 +87,9 @@ def test_build_site(tmp_path):
     assert (out / "static" / "vendor" / "pyodide" / "pyodide.asm.wasm").exists()
     for f in WEB_FILES:
         assert (out / "py" / "aesmodes" / f).exists()
+    assert json.loads((out / "py" / "aesmodes" / "files.json").read_text()) == WEB_FILES
+    for f in ["modes.py", "blocks.py", "ecb.py", "cbc.py", "cfb.py", "ofb.py", "ctr.py", "api.py"]:
+        assert f in WEB_FILES
     for f in ["index.html", "app.js", "worker.js", "style.css"]:      # the AES Encryptor site
         assert (out / "encryptor" / f).exists()
     html = (out / "index.html").read_text()

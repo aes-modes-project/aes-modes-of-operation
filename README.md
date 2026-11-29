@@ -62,12 +62,12 @@ modes' advantages and disadvantages, and includes experiments such as the famous
 
 ## Team & contributions
 
-| Member | Contributions |
-|---|---|
-| **Nour Alkhatib** | AES core (128/192/256), padding, the five modes, the learning app, web version (Pyodide, GitHub Pages), AES Encryptor, Encrypt & Decrypt page, integration and tests |
-| **Christy Khaddaa** | Standalone ECB and CBC modules (`aesmodes/ecb.py`, `aesmodes/cbc.py`) with support for longer keys and text, an independent second implementation checked by `tests/test_christy_ecb_cbc.py` |
-| **Carla Doumit** | CFB and OFB: shared CFB helper, OFB feedback documentation, feedback values in the block diagrams, 50 tests (`tests/test_cfb_ofb.py`), verification write-up (`docs/cfb-ofb-verification.md`), the first "Use AES" tab and its how-to guide |
-| **Andrew Sleiman** | CTR desktop interface (`andrew_gui.py`, Tkinter, all five modes) and CTR tests (`tests/test_andrew_ctr.py`) |
+| Member | Code they own | Tests and docs |
+|---|---|---|
+| **Nour Alkhatib** | AES core (`aes_core.py`, `fastaes.py`), padding, CTR (`ctr.py`), `modes.py`, the web app (Encrypt & Decrypt + Learn AES), the file Encryptor, integration | FIPS-197 / NIST tests, site tests, most of `docs/` |
+| **Christy Khaddaa** | ECB and CBC (`ecb.py`, `cbc.py`), with text input and all key sizes | `tests/test_christy_ecb_cbc.py` |
+| **Carla Doumit** | CFB and OFB (`cfb.py`, `ofb.py`, one shared loop per mode), the feedback values in the block diagrams, the first "Use AES" tab and its how-to guide | `tests/test_cfb_ofb.py` (50 tests), `docs/cfb-ofb-verification.md` |
+| **Andrew Sleiman** | The desktop app (`desktop.py`, Tkinter, all five modes) | `tests/test_andrew_ctr.py` |
 
 The commit history shows each person's own commits (see *Insights → Contributors* on GitHub).
 To add or change something, follow [CONTRIBUTING.md](CONTRIBUTING.md): every change goes through a pull request.
@@ -76,58 +76,48 @@ To add or change something, follow [CONTRIBUTING.md](CONTRIBUTING.md): every cha
 
 ```
 aes-modes-of-operation/
-├── aesmodes/              # the Python package
-│   ├── __init__.py
-│   ├── __main__.py        # command-line demo (python -m aesmodes)
-│   ├── aes_core.py        # AES block cipher, 128/192/256-bit keys (one 16-byte block)
-│   ├── padding.py         # zeros + pad-count padding
-│   ├── modes.py           # ECB, CBC, CFB, OFB, CTR
-│   ├── ecb.py, cbc.py     # Christy's standalone ECB and CBC implementations
-│   ├── explain.py         # step-by-step data for the learning app
-│   ├── api.py             # request handlers, shared by the local server and the web version
-│   ├── fastaes.py         # table-based AES (same results, ~7x faster) for real files
-│   ├── filecrypt.py       # file/message encryptor: streaming modes, passwords, HMAC, .aesm format
+├── aesmodes/                  # the Python package
+│   ├── aes_core.py            # AES block cipher, 128/192/256-bit keys (one 16-byte block)
+│   ├── fastaes.py             # table-based AES (same results, ~7x faster) for real files
+│   ├── padding.py             # zeros + pad-count padding
+│   ├── blocks.py              # what all modes share: result types, checks, CTR counter
+│   ├── ecb.py                 # ECB  ┐
+│   ├── cbc.py                 # CBC  │ one file per mode
+│   ├── cfb.py                 # CFB  │
+│   ├── ofb.py                 # OFB  │
+│   ├── ctr.py                 # CTR  ┘
+│   ├── modes.py               # the front door: encrypt() / decrypt() for any mode
+│   ├── explain.py             # step-by-step data for the web app
+│   ├── api.py                 # request handlers, shared by the local server and the web version
+│   ├── filecrypt.py           # file encryptor: streaming modes, passwords, HMAC, .aesm format
+│   ├── desktop.py             # desktop app (python -m aesmodes.desktop)
+│   ├── __main__.py            # command-line demo (python -m aesmodes)
 │   └── web/
-│       ├── server.py      # the learning app's Flask server (python -m aesmodes.web)
-│       ├── static/        # the app: index.html, css/, js/ (tool, guide, compare, quiz, …), vendor/katex/
-│       └── encryptor/     # the AES Encryptor website: index.html, app.js, worker.js, style.css
-├── tests/
-│   ├── test_aes_core.py   # FIPS-197 test vectors + random cross-checks
+│       ├── server.py          # local server (python -m aesmodes.web)
+│       ├── static/            # the web app: index.html, css/, js/, vendor/katex/
+│       │   └── js/            # guide.js (facts about each mode, used everywhere), tool.js,
+│       │                      # aes.js, keys.js, modes.js, lab.js, compare.js, quiz.js, …
+│       └── encryptor/         # the file Encryptor: index.html, app.js, worker.js, style.css
+├── tests/                     # 430+ tests, run on every push and pull request
+│   ├── test_aes_core.py       # FIPS-197 vectors + random cross-checks
 │   ├── test_padding.py
-│   ├── test_ecb.py        # ECB: NIST SP 800-38A F.1.1
-│   ├── test_modes.py      # CBC/CFB/OFB/CTR: NIST vectors, error propagation
-│   ├── test_key_sizes.py  # AES-192/256: FIPS-197 + NIST vectors for every mode
-│   ├── test_web.py        # the learning app's server
-│   ├── test_api_and_site.py  # shared handlers + building the web version
-│   ├── test_filecrypt.py  # FastAES, streaming modes, .aesm containers, command line
-│   ├── test_cfb_ofb.py    # Carla's CFB/OFB tests
-│   ├── test_andrew_ctr.py # Andrew's CTR tests
-│   ├── test_christy_ecb_cbc.py  # Christy's ECB/CBC modules vs NIST and modes.py
-│   └── test_tool_page.py  # Encrypt & Decrypt page, Base64, new pages
-├── docs/
-│   ├── aes-core.md        # how the AES core is built
-│   ├── padding.md         # the padding scheme
-│   ├── ecb.md             # one page per mode ...
-│   ├── cbc.md
-│   ├── cfb.md
-│   ├── ofb.md
-│   ├── ctr.md
-│   ├── modes-comparison.md   # all five modes side by side
-│   ├── cfb-ofb-verification.md  # Carla's CFB/OFB verification
-│   ├── web-app.md         # how the learning app works
-│   ├── encryptor.md       # how the AES Encryptor works + the .aesm format
-│   └── images/            # screenshots
-├── tools/
-│   └── build_site.py      # builds the web version (GitHub Pages)
-├── andrew_gui.py          # Andrew's desktop GUI (python andrew_gui.py)
-├── .github/workflows/
-│   └── pages.yml          # on every push: run the tests, then publish the web version
-├── CHANGELOG.md           # what changed in each step
-├── CONTRIBUTING.md        # team workflow: upload → pull request → review
-├── requirements.txt       # runtime dependencies
-├── requirements-dev.txt   # testing dependencies
-├── pyproject.toml         # project metadata + pytest configuration
-├── .gitignore
+│   ├── test_ecb.py            # ECB: NIST SP 800-38A F.1.1
+│   ├── test_christy_ecb_cbc.py  # ECB/CBC vs NIST and the definitions, all key sizes
+│   ├── test_cfb_ofb.py        # CFB/OFB feedback, error propagation, keystream reuse
+│   ├── test_andrew_ctr.py     # CTR round trips and counters
+│   ├── test_modes.py          # all modes: NIST vectors, error propagation
+│   ├── test_key_sizes.py      # AES-192/256 in every mode
+│   ├── test_package_layout.py # one file per mode, nothing defined twice
+│   ├── test_web.py, test_api_and_site.py, test_tool_page.py   # web app and site build
+│   └── test_filecrypt.py      # FastAES, streaming modes, .aesm files, command line
+├── docs/                      # one page per topic and per mode, plus screenshots
+├── tools/build_site.py        # builds the web version for GitHub Pages
+├── .github/
+│   ├── workflows/pages.yml    # tests on every push and pull request; publishes from main
+│   └── pull_request_template.md
+├── CONTRIBUTING.md            # team workflow: upload → pull request → review
+├── CHANGELOG.md               # what changed in each step
+├── requirements.txt, requirements-dev.txt, pyproject.toml
 ├── LICENSE
 └── README.md
 ```
@@ -156,6 +146,9 @@ python -m aesmodes
 # 6. Encrypt a message in all five modes, block by block
 python -m aesmodes modes "Hello, AES modes!"
 python -m aesmodes modes "Hello" --key 000102030405060708090a0b0c0d0e0f --counter ff
+
+# 7. Or the desktop app (Tkinter)
+python -m aesmodes.desktop
 ```
 
 In VS Code: open the folder, press `⇧⌘P` → **Python: Select Interpreter** → choose `.venv`, then
@@ -269,7 +262,7 @@ All five modes are checked against the **NIST SP 800-38A** test vectors (F.1.1, 
 F.5.1), against `pycryptodome` with the zero IV, with round trips for many message lengths, and with
 error-propagation tests that confirm the behaviour described in
 [docs/modes-comparison.md](docs/modes-comparison.md). AES-192 and AES-256 are also checked against the NIST SP 800-38A vectors in every mode.
-Run `python -m pytest -v` to see all 430 tests. GitHub runs them too, on every push.
+Run `python -m pytest -v` to see all 438 tests. GitHub runs them too, on every push.
 
 ## Live demo script
 

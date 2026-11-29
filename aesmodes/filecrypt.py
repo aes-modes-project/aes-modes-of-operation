@@ -53,7 +53,7 @@ from typing import Callable, Optional, Union
 
 from .aes_core import KEY_SIZES
 from .fastaes import FastAES
-from .modes import MODE_NAMES, ZERO_IV, counter_to_int
+from .blocks import MODE_NAMES, ZERO_IV, counter_to_int
 from .padding import BLOCK_SIZE, PaddingError, pad, unpad
 
 MAGIC = b"AESM"

@@ -32,7 +32,7 @@ mode and key size, and asks only for the password or key.
    buttons, file drop,             Pyodide = Python in WebAssembly
    progress bar, downloads         runs aesmodes/filecrypt.py
                                      ├─ fastaes.py   (AES rounds)
-                                     ├─ modes.py     (counter helpers, mode names)
+                                     ├─ blocks.py    (counter helpers, mode names)
                                      └─ padding.py   (zeros + pad-count byte)
 ```
 

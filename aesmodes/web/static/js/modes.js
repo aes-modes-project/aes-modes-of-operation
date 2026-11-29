@@ -2,9 +2,10 @@
 "use strict";
 
 App.pages.modes = (() => {
+  /* the explanation of each mode on this page; its name and one-line summary
+     come from guide.js (MODE_GUIDE), which the other pages use too */
   const INFO = {
     ECB: {
-      name: "Electronic Codebook", tag: "each block on its own",
       what: "The padded message is cut into 16-byte blocks and <b>every block is encrypted separately</b> with the same key. There is no IV and no chaining.",
       enc: "C_i = E_K(P_i)", dec: "P_i = D_K(C_i)",
       why: "It's simple and parallel, but <b>identical plaintext blocks give identical ciphertext blocks</b>, so patterns in the data stay visible. That's why ECB should never be used for messages (see Experiment 4.1).",
@@ -12,7 +13,6 @@ App.pages.modes = (() => {
       err: "1 flipped bit garbles that whole block only",
     },
     CBC: {
-      name: "Cipher Block Chaining", tag: "XOR with the previous ciphertext",
       what: "Before encryption, each plaintext block is <b>XORed with the previous ciphertext block</b>. The first block uses the IV, which is all zeros here as the specification requires.",
       enc: "C_i = E_K(P_i \\oplus C_{i-1}),\\quad C_0 = IV", dec: "P_i = D_K(C_i) \\oplus C_{i-1}",
       why: "Chaining makes each ciphertext block depend on <b>all previous plaintext blocks</b>, so repeated blocks no longer look the same. Encryption must run in order; decryption can run in parallel.",
@@ -20,7 +20,6 @@ App.pages.modes = (() => {
       err: "garbles that block and flips the same bit in the next one",
     },
     CFB: {
-      name: "Cipher Feedback", tag: "encrypt the previous ciphertext",
       what: "AES encrypts the <b>previous ciphertext block</b> (the zero IV for the first block), and the result is XORed with the plaintext. This turns the block cipher into a <b>self-synchronising stream cipher</b>. Here the full-block variant (CFB-128) is used.",
       enc: "C_i = P_i \\oplus E_K(C_{i-1}),\\quad C_0 = IV", dec: "P_i = C_i \\oplus E_K(C_{i-1})",
       why: "Notice that <b>decryption also uses AES encryption</b>: the receiver recomputes the same E<sub>K</sub>(C<sub>i−1</sub>). The inverse cipher is never needed. With the assignment's fixed zero IV, the same key repeats the first keystream block across messages; this is for learning only.",
@@ -28,7 +27,6 @@ App.pages.modes = (() => {
       err: "flips the same bit, then garbles the next block",
     },
     OFB: {
-      name: "Output Feedback", tag: "keystream from repeated encryption",
       what: "AES keeps encrypting its <b>own previous output</b>, starting from the IV: O<sub>1</sub> = E<sub>K</sub>(IV), O<sub>2</sub> = E<sub>K</sub>(O<sub>1</sub>), … This keystream is XORed with the message.",
       enc: "O_i = E_K(O_{i-1}),\\ O_0 = IV,\\quad C_i = P_i \\oplus O_i", dec: "P_i = C_i \\oplus O_i",
       why: "The keystream <b>doesn't depend on the message</b>, so it can be computed in advance and bit errors don't spread. But reusing the same IV with the same key reuses the keystream, which with the zero IV happens for every message.",
@@ -36,7 +34,6 @@ App.pages.modes = (() => {
       err: "only the flipped bit is wrong",
     },
     CTR: {
-      name: "Counter", tag: "encrypt a counter",
       what: "AES encrypts a sequence of <b>counter values</b> T<sub>1</sub>, T<sub>1</sub>+1, T<sub>1</sub>+2, … and the result is XORed with the message. As the specification requires, <b>you choose the initial counter</b> T<sub>1</sub>.",
       enc: "C_i = P_i \\oplus E_K(T_i),\\quad T_i = T_1 + i - 1 \\pmod{2^{128}}", dec: "P_i = C_i \\oplus E_K(T_i)",
       why: "Every block is independent, so CTR is <b>fully parallel</b> and allows random access to any block. This is why it's the basis of modern AES-GCM. The receiver must use the same initial counter.",
@@ -57,7 +54,7 @@ App.pages.modes = (() => {
     fmt = segmented("mode-fmt");
     const tabs = $("#mode-tabs");
     MODES.forEach((m) => {
-      const b = el("button", { class: "mode-tab", style: { "--c": `var(--${m})` } }, el("b", {}, m), el("span", {}, INFO[m].tag));
+      const b = el("button", { class: "mode-tab", style: { "--c": `var(--${m})` } }, el("b", {}, m), el("span", {}, MODE_GUIDE[m].short));
       b.dataset.m = m;
       b.addEventListener("click", () => { setMode(m); run(); });
       tabs.append(b);
@@ -107,7 +104,7 @@ App.pages.modes = (() => {
     const i = INFO[mode], box = $("#mode-explain");
     box.innerHTML = "";
     box.append(
-      el("h2", { html: `<span class="secnum">3.1</span><span class="mode-chip m-${mode}" style="font-size:16px">${mode}</span> ${i.name}` }),
+      el("h2", { html: `<span class="secnum">3.1</span><span class="mode-chip m-${mode}" style="font-size:16px">${mode}</span> ${MODE_GUIDE[mode].name}` }),
       el("p", { html: i.what }),
       el("div", { class: "formula", style: { background: "#f8f6f0", borderRadius: "6px", padding: "8px 12px", margin: "8px 0" } },
         el("div", {}, el("span", { class: "muted", style: { fontSize: "14px" } }, "encryption "), tex(i.enc)),

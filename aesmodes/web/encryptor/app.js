@@ -5,13 +5,8 @@ const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 const MAX_BYTES = 25 * 1024 * 1024;
 
-const MODES = {
-  ECB: { tag: "each block alone", note: "ECB encrypts every block separately, so identical blocks give identical ciphertext and patterns leak. Fine for learning; avoid it for real data.", warn: true },
-  CBC: { tag: "chained blocks", note: "CBC XORs each block with the previous ciphertext before encrypting it." },
-  CFB: { tag: "cipher feedback", note: "CFB encrypts the previous ciphertext and XORs it with your data (full-block CFB-128)." },
-  OFB: { tag: "output feedback", note: "OFB builds a keystream by encrypting its own output again and again, then XORs it with your data." },
-  CTR: { tag: "counter", note: "CTR encrypts a counter that goes up by one per block and XORs the result with your data." },
-};
+/* mode names, one-line summaries and the ECB warning come from the main site's
+   guide.js (MODE_GUIDE), so every page describes the modes the same way */
 
 /* ------------------------------------------------------------ worker */
 const worker = new Worker("worker.js");
@@ -106,7 +101,7 @@ const ivKind = switcher("#enc-ivkind", () => updateIvHint());
 const labelEncFile = setupDrop("#enc-drop", "#enc-file", "#enc-file-label", (f) => { encFile = f; labelEncFile(f); });
 
 const modeBox = $("#enc-mode");
-Object.entries(MODES).forEach(([m, info]) => {
+Object.entries(MODE_GUIDE).forEach(([m, info]) => {
   const b = document.createElement("button");
   b.className = "mode"; b.dataset.m = m; b.type = "button";
   b.innerHTML = `<b>${m}</b><span>${info.tag}</span>`;
@@ -117,7 +112,7 @@ function setMode(m) {
   mode = m;
   $$(".mode").forEach((b) => { const on = b.dataset.m === m; b.classList.toggle("on", on); b.style.background = on ? `var(--${b.dataset.m})` : ""; });
   const note = $("#mode-note");
-  note.textContent = MODES[m].note; note.classList.toggle("warn", !!MODES[m].warn);
+  note.textContent = MODE_GUIDE[m].hint; note.classList.toggle("warn", !!MODE_GUIDE[m].warn);
   $("#iv-block").hidden = m === "ECB" || m === "CTR";
   $("#ctr-block").hidden = m !== "CTR";
   $("#ecb-block").hidden = m !== "ECB";

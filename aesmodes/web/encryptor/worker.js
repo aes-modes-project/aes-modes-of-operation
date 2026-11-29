@@ -8,7 +8,6 @@
 
 const PYODIDE_BASE = new URL("../static/vendor/pyodide/", self.location).href;
 const PY_BASE = new URL("../py/aesmodes/", self.location).href;
-const PY_FILES = ["__init__.py", "aes_core.py", "padding.py", "modes.py", "fastaes.py", "filecrypt.py"];
 
 let py = null;
 
@@ -18,7 +17,9 @@ const ready = (async () => {
   py = await loadPyodide({ indexURL: PYODIDE_BASE });
   postMessage({ type: "status", text: "Loading the project's AES code…" });
   py.FS.mkdirTree("/home/pyodide/aesmodes");
-  for (const f of PY_FILES) {
+  const list = await fetch(PY_BASE + "files.json", { cache: "no-cache" });   // written by tools/build_site.py
+  if (!list.ok) throw new Error("Could not load the list of Python files.");
+  for (const f of await list.json()) {
     const r = await fetch(PY_BASE + f, { cache: "no-cache" });
     if (!r.ok) throw new Error(`Could not load ${f}`);
     py.FS.writeFile(`/home/pyodide/aesmodes/${f}`, await r.text());

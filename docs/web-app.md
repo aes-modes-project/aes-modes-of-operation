@@ -5,7 +5,7 @@ Folder: [`aesmodes/web/`](../aesmodes/web/) · Online at **https://aes-modes-pro
 The app is a local web page that **teaches** AES and its modes visually. It runs on your own computer:
 a small Python server (Flask) calls the project's AES and modes code, and your browser draws the
 results. No cryptography is done in JavaScript. Every number on screen comes from
-`aesmodes/aes_core.py` and `aesmodes/modes.py`.
+`aesmodes/aes_core.py` and the mode files (`aesmodes/ecb.py` … `ctr.py`, reached through `modes.py`).
 
 ```
  browser (static/)                      Python (aesmodes/)

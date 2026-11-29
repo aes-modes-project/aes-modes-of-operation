@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented here, one entry per development step.
 
+## [0.9.0] – One implementation of everything
+### Changed
+- **One file per mode**: `ecb.py`, `cbc.py` (Christy), `cfb.py`, `ofb.py` (Carla), `ctr.py`.
+  What they share (result types, input checks, the CTR counter) is written once in `blocks.py`;
+  `modes.py` is only the front door (`encrypt()` / `decrypt()`) and re-exports everything, so
+  existing imports keep working. Before, ECB and CBC existed twice (in `modes.py` and in Christy's
+  files) and the helper classes three times.
+- Andrew's desktop app moved into the package: `python -m aesmodes.desktop` (was `andrew_gui.py`).
+- The website and the Encryptor read the list of Python files from one `files.json` written by
+  `tools/build_site.py`, instead of three hand-written lists.
+- Mode names and summaries live only in `guide.js`; the Modes page and the Encryptor read them from there.
+### Added
+- `tests/test_package_layout.py`: fails if any function or class is defined in two files.
+### Removed
+- `docs/images/overview.png` (old design, no longer used).
+
 ## [0.8.0] – Step 12: one app for using and learning AES (instructor feedback)
 Feedback from the project review: the audience is students and anyone who wants to use AES, so
 encrypting must be quick and simple, and learning should be a separate, richer part of the app.

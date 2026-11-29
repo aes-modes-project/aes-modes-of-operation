@@ -1,14 +1,15 @@
-"""Tests for Christy's standalone ECB and CBC modules (aesmodes/ecb.py, aesmodes/cbc.py).
+"""Tests for Christy's ECB and CBC modes (aesmodes/ecb.py, aesmodes/cbc.py).
 
-They are an independent second implementation of the two block-chaining modes, so
-here they are checked against the official NIST SP 800-38A vectors and against the
-main implementation in aesmodes/modes.py for every key size.
+They are checked against the official NIST SP 800-38A vectors and against a tiny
+reference written here straight from the definitions (C_i = E_K(P_i) and
+C_i = E_K(P_i XOR C_{i-1})), for every key size and many message lengths.
 """
 import pytest
 
 from aesmodes import cbc as christy_cbc
 from aesmodes import ecb as christy_ecb
-from aesmodes import modes
+from aesmodes.aes_core import AES
+from aesmodes.padding import pad
 
 KEYS = {
     128: bytes.fromhex("2b7e151628aed2a6abf7158809cf4f3c"),
@@ -33,19 +34,32 @@ def test_cbc_nist_first_block():
     assert out.steps[0].block_out.hex() == "7649abac8119b246cee98e9b12e9197d"
 
 
-# ------------------------------------------------------------ same answers as modes.py
-@pytest.mark.parametrize("bits", [128, 192, 256])
-@pytest.mark.parametrize("msg", MESSAGES)
-def test_ecb_matches_main_implementation(bits, msg):
-    key = KEYS[bits]
-    assert christy_ecb.ecb_encrypt(key, msg).output == modes.ecb_encrypt(key, msg).output
+# ------------------------------------------------------------ same answers as the definitions
+def reference_ecb(key, msg):
+    aes, p = AES(key), pad(msg)
+    return b"".join(aes.encrypt_block(p[i:i + 16]) for i in range(0, len(p), 16))
+
+
+def reference_cbc(key, msg, prev=bytes(16)):
+    aes, p, out = AES(key), pad(msg), b""
+    for i in range(0, len(p), 16):
+        prev = aes.encrypt_block(bytes(a ^ b for a, b in zip(p[i:i + 16], prev)))
+        out += prev
+    return out
 
 
 @pytest.mark.parametrize("bits", [128, 192, 256])
 @pytest.mark.parametrize("msg", MESSAGES)
-def test_cbc_matches_main_implementation(bits, msg):
+def test_ecb_matches_definition(bits, msg):
     key = KEYS[bits]
-    assert christy_cbc.cbc_encrypt(key, msg).output == modes.cbc_encrypt(key, msg).output
+    assert christy_ecb.ecb_encrypt(key, msg).output == reference_ecb(key, msg)
+
+
+@pytest.mark.parametrize("bits", [128, 192, 256])
+@pytest.mark.parametrize("msg", MESSAGES)
+def test_cbc_matches_definition(bits, msg):
+    key = KEYS[bits]
+    assert christy_cbc.cbc_encrypt(key, msg).output == reference_cbc(key, msg)
 
 
 @pytest.mark.parametrize("bits", [128, 192, 256])

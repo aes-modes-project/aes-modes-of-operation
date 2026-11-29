@@ -21,7 +21,6 @@ const App = {
                  loads Python (Pyodide) and runs aesmodes/api.py itself.
    The choice is made automatically: if /api/version answers, a server is running. */
 const PYODIDE_BASE = "static/vendor/pyodide/";
-const PY_FILES = ["__init__.py", "aes_core.py", "padding.py", "modes.py", "explain.py", "api.py"];
 
 App.ready = (async () => {
   try {
@@ -48,7 +47,9 @@ async function startPyodide() {
     const py = await loadPyodide({ indexURL: PYODIDE_BASE });
     step("Loading the project's Python files…");
     py.FS.mkdirTree("/home/pyodide/aesmodes");
-    for (const f of PY_FILES) {
+    const list = await fetch("py/aesmodes/files.json", { cache: "no-cache" });   // written by tools/build_site.py
+    if (!list.ok) throw new Error("Could not load the list of Python files.");
+    for (const f of await list.json()) {
       const res = await fetch(`py/aesmodes/${f}`, { cache: "no-cache" });
       if (!res.ok) throw new Error(`Could not load ${f}.`);
       py.FS.writeFile(`/home/pyodide/aesmodes/${f}`, await res.text());

@@ -1,92 +1,48 @@
-from collections.abc import Iterator
-from dataclasses import dataclass
+"""
+ecb.py - ECB, Electronic Codebook (written by Christy Khaddaa).
 
-from aesmodes.aes_core import AES
-from aesmodes.padding import BLOCK_SIZE, pad, unpad
+    C_i = E_K(P_i)          P_i = D_K(C_i)
 
+Every block is encrypted on its own with the same key: simple and fully parallel,
+but identical plaintext blocks give identical ciphertext blocks, so patterns leak.
+Plaintext can be bytes or text (text is encoded as UTF-8).
+"""
 
-BytesLike = bytes | bytearray | memoryview
-
-
-@dataclass
-class BlockStep:
-    index: int
-    block_in: bytes
-    aes_input: bytes
-    aes_output: bytes
-    block_out: bytes
-    note: str
-    xor_with: bytes | None = None
+from .aes_core import AES
+from .blocks import (
+    BlockStep, ModeResult, as_bytes, check_ciphertext, check_key, check_strip_padding,
+    finish, split_blocks,
+)
+from .padding import pad
 
 
-@dataclass
-class ModeResult:
-    mode: str
-    operation: str
-    output: bytes
-    padded: bytes
-    steps: list[BlockStep]
-    iv: bytes | None = None
-    counter: None = None
-
-    def hex(self) -> str:
-        return self.output.hex()
-
-
-def _blocks(data: bytes) -> Iterator[bytes]:
-    for offset in range(0, len(data), BLOCK_SIZE):
-        yield data[offset:offset + BLOCK_SIZE]
-
-
-def _as_bytes(value: BytesLike, field: str) -> bytes:
-    if not isinstance(value, (bytes, bytearray, memoryview)):
-        raise ValueError(f"{field} must be bytes.")
-    return bytes(value)
-
-
-def _aes(key: BytesLike) -> AES:
-    return AES(_as_bytes(key, "Key"))
-
-
-def _valid_ciphertext(ciphertext: BytesLike) -> bytes:
-    ciphertext = _as_bytes(ciphertext, "Ciphertext")
-    if not ciphertext or len(ciphertext) % BLOCK_SIZE:
-        raise ValueError("Ciphertext must be a nonempty multiple of 16 bytes.")
-    return ciphertext
-
-
-def _check_strip_padding(strip_padding: bool) -> None:
-    if not isinstance(strip_padding, bool):
-        raise ValueError("strip_padding must be True or False.")
-
-
-def ecb_encrypt(key: BytesLike, plaintext: str | BytesLike) -> ModeResult:
-    aes = _aes(key)
+def ecb_encrypt(key: bytes, plaintext) -> ModeResult:
+    key = as_bytes(key, "Key")
+    check_key(key)
+    aes = AES(key)
     if isinstance(plaintext, str):
         plaintext = plaintext.encode("utf-8")
-    padded = pad(_as_bytes(plaintext, "Plaintext"))
+    padded = pad(as_bytes(plaintext, "Plaintext"))
     steps = []
-    for index, plain in enumerate(_blocks(padded), start=1):
+    for index, plain in enumerate(split_blocks(padded), start=1):
         cipher = aes.encrypt_block(plain)
-        steps.append(BlockStep(index, plain, plain, cipher, cipher,
-                               note="C_i = E_K(P_i)"))
+        steps.append(BlockStep(index, plain, plain, cipher, cipher, note="C_i = E_K(P_i)"))
 
     ciphertext = b"".join(step.block_out for step in steps)
     return ModeResult("ECB", "encrypt", ciphertext, padded, steps)
 
 
-def ecb_decrypt(
-    key: BytesLike, ciphertext: BytesLike, strip_padding: bool = True
-) -> ModeResult:
-    ciphertext = _valid_ciphertext(ciphertext)
-    _check_strip_padding(strip_padding)
-    aes = _aes(key)
+def ecb_decrypt(key: bytes, ciphertext: bytes, strip_padding: bool = True) -> ModeResult:
+    key = as_bytes(key, "Key")
+    ciphertext = as_bytes(ciphertext, "Ciphertext")
+    check_key(key)
+    check_ciphertext(ciphertext)
+    check_strip_padding(strip_padding)
+    aes = AES(key)
     steps = []
-    for index, cipher in enumerate(_blocks(ciphertext), start=1):
+    for index, cipher in enumerate(split_blocks(ciphertext), start=1):
         plain = aes.decrypt_block(cipher)
-        steps.append(BlockStep(index, cipher, cipher, plain, plain,
-                               note="P_i = D_K(C_i)"))
+        steps.append(BlockStep(index, cipher, cipher, plain, plain, note="P_i = D_K(C_i)"))
 
     padded = b"".join(step.block_out for step in steps)
-    plaintext = unpad(padded) if strip_padding else padded
-    return ModeResult("ECB", "decrypt", plaintext, padded, steps)
+    return ModeResult("ECB", "decrypt", finish(padded, strip_padding), padded, steps)

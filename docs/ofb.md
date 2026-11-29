@@ -1,6 +1,6 @@
 # OFB: Output Feedback
 
-File: [`aesmodes/modes.py`](../aesmodes/modes.py), functions `ofb_encrypt` and `ofb_decrypt`.
+File: [`aesmodes/ofb.py`](../aesmodes/ofb.py), functions `ofb_encrypt` and `ofb_decrypt` (shared pieces in [`blocks.py`](../aesmodes/blocks.py); all modes are reached through [`modes.py`](../aesmodes/modes.py)).
 
 ## Definition
 

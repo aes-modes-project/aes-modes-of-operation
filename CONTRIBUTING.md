@@ -28,7 +28,7 @@ from your laptop, it replaces everyone else's newer changes to that file.
 
 | Folder | What goes there |
 |---|---|
-| `aesmodes/` | Python code: AES core, padding, modes |
+| `aesmodes/` | Python code: AES core, padding, **one file per mode** (`ecb.py` … `ctr.py`), shared pieces in `blocks.py` |
 | `aesmodes/web/static/` | the website (Encrypt & Decrypt + Learn AES) |
 | `aesmodes/web/encryptor/` | the file Encryptor website |
 | `tests/` | tests (`test_<topic>.py`) |

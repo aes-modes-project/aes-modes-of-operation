@@ -1,6 +1,6 @@
 # CBC: Cipher Block Chaining
 
-File: [`aesmodes/modes.py`](../aesmodes/modes.py), functions `cbc_encrypt` and `cbc_decrypt`.
+File: [`aesmodes/cbc.py`](../aesmodes/cbc.py), functions `cbc_encrypt` and `cbc_decrypt` (shared pieces in [`blocks.py`](../aesmodes/blocks.py); all modes are reached through [`modes.py`](../aesmodes/modes.py)).
 
 ## Definition
 

@@ -1,6 +1,6 @@
 # CFB: Cipher Feedback
 
-File: [`aesmodes/modes.py`](../aesmodes/modes.py), functions `cfb_encrypt` and `cfb_decrypt`.
+File: [`aesmodes/cfb.py`](../aesmodes/cfb.py), functions `cfb_encrypt` and `cfb_decrypt` (shared pieces in [`blocks.py`](../aesmodes/blocks.py); all modes are reached through [`modes.py`](../aesmodes/modes.py)).
 
 This project implements **full-block CFB (s = 128 bits)**, also called CFB-128: the feedback unit is a
 whole 16-byte block.

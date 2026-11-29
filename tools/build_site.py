@@ -10,7 +10,8 @@ The result is a folder of plain files that any static web host can serve:
     ├── encryptor/                 the AES Encryptor website (files and messages)
     ├── static/                    css, js, KaTeX
     │   └── vendor/pyodide/        Python compiled to WebAssembly (Pyodide)
-    └── py/aesmodes/*.py           the project's own Python code, run by the browser
+    └── py/aesmodes/*.py           the project's own Python code, run by the browser,
+        └── files.json             and the list of those files (the browser reads it)
 
 No server is needed: the page loads Pyodide and runs aesmodes/api.py in the
 browser. The GitHub Actions workflow (.github/workflows/pages.yml) runs this
@@ -21,13 +22,19 @@ with `npm pack pyodide@<version>`; pass the extracted "package" folder here.
 """
 
 import argparse
+import json
 import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 STATIC = ROOT / "aesmodes" / "web" / "static"
-PY_FILES = ["__init__.py", "aes_core.py", "padding.py", "modes.py", "explain.py", "api.py",
-            "fastaes.py", "filecrypt.py"]
+# Every module of the package goes to the browser, except the two that only make
+# sense on a computer: the command-line entry point and the Tkinter desktop app.
+NOT_IN_BROWSER = {"__main__.py", "desktop.py"}
+
+
+def browser_py_files() -> list:
+    return sorted(p.name for p in (ROOT / "aesmodes").glob("*.py") if p.name not in NOT_IN_BROWSER)
 ENCRYPTOR = ROOT / "aesmodes" / "web" / "encryptor"
 PYODIDE_FILES = ["pyodide.js", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip",
                  "pyodide-lock.json"]
@@ -43,8 +50,10 @@ def build(out: Path, pyodide: Path) -> None:
 
     py_out = out / "py" / "aesmodes"
     py_out.mkdir(parents=True)
-    for f in PY_FILES:
+    files = browser_py_files()
+    for f in files:
         shutil.copy(ROOT / "aesmodes" / f, py_out / f)
+    (py_out / "files.json").write_text(json.dumps(files))   # read by common.js and worker.js
 
     vendor = out / "static" / "vendor" / "pyodide"
     vendor.mkdir(parents=True)

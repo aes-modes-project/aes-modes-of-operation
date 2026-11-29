@@ -1,6 +1,6 @@
 # CTR: Counter mode
 
-File: [`aesmodes/modes.py`](../aesmodes/modes.py), functions `ctr_encrypt` and `ctr_decrypt`.
+File: [`aesmodes/ctr.py`](../aesmodes/ctr.py), functions `ctr_encrypt` and `ctr_decrypt` (shared pieces in [`blocks.py`](../aesmodes/blocks.py); all modes are reached through [`modes.py`](../aesmodes/modes.py)).
 
 ## Definition
 

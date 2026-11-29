@@ -1,6 +1,6 @@
 # ECB: Electronic Codebook
 
-File: [`aesmodes/modes.py`](../aesmodes/modes.py), functions `ecb_encrypt` and `ecb_decrypt`.
+File: [`aesmodes/ecb.py`](../aesmodes/ecb.py), functions `ecb_encrypt` and `ecb_decrypt` (shared pieces in [`blocks.py`](../aesmodes/blocks.py); all modes are reached through [`modes.py`](../aesmodes/modes.py)).
 
 ## Definition
 
