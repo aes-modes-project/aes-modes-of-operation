@@ -4,19 +4,25 @@
 
 [![Tests and web version](https://github.com/aes-modes-project/aes-modes-of-operation/actions/workflows/pages.yml/badge.svg)](https://github.com/aes-modes-project/aes-modes-of-operation/actions/workflows/pages.yml)
 
-### ▶ Open the learning app: **[aes-modes-project.github.io/aes-modes-of-operation](https://aes-modes-project.github.io/aes-modes-of-operation/)**
+### ▶ Open the app: **[aes-modes-project.github.io/aes-modes-of-operation](https://aes-modes-project.github.io/aes-modes-of-operation/)**
 
-### 🔒 Use it: the AES Encryptor: **[aes-modes-project.github.io/aes-modes-of-operation/encryptor](https://aes-modes-project.github.io/aes-modes-of-operation/encryptor/)**
+The app has two parts, for two kinds of visitors:
+
+| 🔒 **Encrypt & Decrypt** (home page) | 📘 **Learn AES** |
+|---|---|
+| For anyone who just wants to use AES. Pick a mode, use or generate a key, get the ciphertext. Copy/paste buttons, Hex/Base64, *Decrypt this*, right-click to decrypt, Ctrl+Enter. | For students. A numbered path: inside AES, key expansion, the five modes block by block, experiments, **advantages and disadvantages of each mode**, and a quiz. |
+
+To encrypt whole files there is also the **[AES Encryptor](https://aes-modes-project.github.io/aes-modes-of-operation/encryptor/)**.
 
 No installation needed: both sites run the project's own Python code directly in your browser.
 
 An educational implementation of **AES** (with **128-, 192- and 256-bit keys**) written from scratch in Python, together with its five
 classic **modes of operation**: ECB, CBC, CFB, OFB and Counter (CTR). It comes with an interactive
-**learning app** with a LaTeX-inspired look. It animates every step of AES (SubBytes, ShiftRows,
-MixColumns, AddRoundKey, key expansion), draws each mode block by block with real values, and includes
-experiments such as the famous "ECB picture".
+**web app** with a LaTeX-inspired look: a simple encrypt/decrypt tool, and a learning part that animates every step of AES (SubBytes, ShiftRows,
+MixColumns, AddRoundKey, key expansion), draws each mode block by block with real values, compares the
+modes' advantages and disadvantages, and includes experiments such as the famous "ECB picture".
 
-![Overview of the learning app](docs/images/overview.png)
+![The Encrypt & Decrypt page](docs/images/tool.png)
 
 > ⚠️ **Educational use only.** This project follows the course specification (for example, an
 > all-zero IV), which is deliberately predictable so results can be checked by hand. Do not use it to
@@ -51,7 +57,19 @@ experiments such as the famous "ECB picture".
 - [x] **Step 9 – AES-192 and AES-256**: all three key sizes in the core, all five modes and the learning app
 - [x] **Step 10 – Web version**: the learning app online on GitHub Pages, with tests run on every push
 - [x] **Step 11 – AES Encryptor**: a separate website that encrypts real files and messages with any mode and key size ([docs](docs/encryptor.md))
-- [ ] **Step 12 – Report material**: mode comparison ([done](docs/modes-comparison.md)), ECB-pattern and error-propagation demos (in the app), written report
+- [x] **Step 12 – Instructor feedback**: one app with *Encrypt & Decrypt* (quick use) and *Learn AES* (pros and cons of each mode, quiz), usability helpers, all team members' work merged
+- [ ] **Step 13 – Report and presentation**: written report, live demo ([demo script](#live-demo-script)), video
+
+## Team & contributions
+
+| Member | Contributions |
+|---|---|
+| **Nour Alkhatib** | AES core (128/192/256), padding, the five modes, the learning app, web version (Pyodide, GitHub Pages), AES Encryptor, Encrypt & Decrypt page, integration and tests |
+| **Christy Khaddaa** | Standalone ECB and CBC modules (`aesmodes/ecb.py`, `aesmodes/cbc.py`) with support for longer keys and text, an independent second implementation checked by `tests/test_christy_ecb_cbc.py` |
+| **Carla Doumit** | CFB and OFB: shared CFB helper, OFB feedback documentation, feedback values in the block diagrams, 50 tests (`tests/test_cfb_ofb.py`), verification write-up (`docs/cfb-ofb-verification.md`), menu link |
+| **Andrew Sleiman** | CTR desktop interface (`andrew_gui.py`, Tkinter, all five modes) and CTR tests (`tests/test_andrew_ctr.py`) |
+
+The commit history shows each person's own commits (see *Insights → Contributors* on GitHub).
 
 ## Repository structure
 
@@ -63,13 +81,14 @@ aes-modes-of-operation/
 │   ├── aes_core.py        # AES block cipher, 128/192/256-bit keys (one 16-byte block)
 │   ├── padding.py         # zeros + pad-count padding
 │   ├── modes.py           # ECB, CBC, CFB, OFB, CTR
+│   ├── ecb.py, cbc.py     # Christy's standalone ECB and CBC implementations
 │   ├── explain.py         # step-by-step data for the learning app
 │   ├── api.py             # request handlers, shared by the local server and the web version
 │   ├── fastaes.py         # table-based AES (same results, ~7x faster) for real files
 │   ├── filecrypt.py       # file/message encryptor: streaming modes, passwords, HMAC, .aesm format
 │   └── web/
 │       ├── server.py      # the learning app's Flask server (python -m aesmodes.web)
-│       ├── static/        # the learning app: index.html, css/, js/, vendor/katex/
+│       ├── static/        # the app: index.html, css/, js/ (tool, guide, compare, quiz, …), vendor/katex/
 │       └── encryptor/     # the AES Encryptor website: index.html, app.js, worker.js, style.css
 ├── tests/
 │   ├── test_aes_core.py   # FIPS-197 test vectors + random cross-checks
@@ -79,7 +98,11 @@ aes-modes-of-operation/
 │   ├── test_key_sizes.py  # AES-192/256: FIPS-197 + NIST vectors for every mode
 │   ├── test_web.py        # the learning app's server
 │   ├── test_api_and_site.py  # shared handlers + building the web version
-│   └── test_filecrypt.py  # FastAES, streaming modes, .aesm containers, command line
+│   ├── test_filecrypt.py  # FastAES, streaming modes, .aesm containers, command line
+│   ├── test_cfb_ofb.py    # Carla's CFB/OFB tests
+│   ├── test_andrew_ctr.py # Andrew's CTR tests
+│   ├── test_christy_ecb_cbc.py  # Christy's ECB/CBC modules vs NIST and modes.py
+│   └── test_tool_page.py  # Encrypt & Decrypt page, Base64, new pages
 ├── docs/
 │   ├── aes-core.md        # how the AES core is built
 │   ├── padding.md         # the padding scheme
@@ -89,11 +112,13 @@ aes-modes-of-operation/
 │   ├── ofb.md
 │   ├── ctr.md
 │   ├── modes-comparison.md   # all five modes side by side
+│   ├── cfb-ofb-verification.md  # Carla's CFB/OFB verification
 │   ├── web-app.md         # how the learning app works
 │   ├── encryptor.md       # how the AES Encryptor works + the .aesm format
 │   └── images/            # screenshots
 ├── tools/
 │   └── build_site.py      # builds the web version (GitHub Pages)
+├── andrew_gui.py          # Andrew's desktop GUI (python andrew_gui.py)
 ├── .github/workflows/
 │   └── pages.yml          # on every push: run the tests, then publish the web version
 ├── CHANGELOG.md           # what changed in each step
@@ -134,7 +159,7 @@ python -m aesmodes modes "Hello" --key 000102030405060708090a0b0c0d0e0f --counte
 In VS Code: open the folder, press `⇧⌘P` → **Python: Select Interpreter** → choose `.venv`, then
 use the **Testing** sidebar to run the tests.
 
-## The learning app
+## The app
 
 There are two ways to open it, and both run the same code:
 
@@ -149,7 +174,15 @@ There are two ways to open it, and both run the same code:
 | **1 · Inside AES** | Step through every state of one block (41, 49 or 57 for AES-128/192/256): S-box lookup, animated ShiftRows, MixColumns matrix maths in GF(2⁸), bit-level AddRoundKey |
 | **2 · Key expansion** | How each of the 44, 52 or 60 key words is built (RotWord, SubWord, Rcon, and AES-256's extra SubWord) |
 | **3 · Modes of operation** | Encrypt or decrypt any message; see the padding byte by byte and a block diagram with every real value |
-| **4 · Experiments** | The ECB picture, flipping one ciphertext bit, what a zero IV leaks, comparison table |
+| **4 · Experiments** | The ECB picture, flipping one ciphertext bit, what a zero IV leaks |
+| **5 · Compare modes** | Advantages and disadvantages of each mode, when to use it, a "which mode fits my needs?" helper, the properties table |
+| **6 · Quiz** | 12 questions with explanations and links back to the right page |
+
+The **Encrypt & Decrypt** page (the home page) is the quick way in: no theory, just encrypt.
+
+| | |
+|---|---|
+| ![Compare modes](docs/images/compare.png) | ![Quiz](docs/images/quiz.png) |
 
 | | |
 |---|---|
@@ -234,7 +267,21 @@ All five modes are checked against the **NIST SP 800-38A** test vectors (F.1.1, 
 F.5.1), against `pycryptodome` with the zero IV, with round trips for many message lengths, and with
 error-propagation tests that confirm the behaviour described in
 [docs/modes-comparison.md](docs/modes-comparison.md). AES-192 and AES-256 are also checked against the NIST SP 800-38A vectors in every mode.
-Run `python -m pytest -v` to see all 214 tests. GitHub runs them too, on every push.
+Run `python -m pytest -v` to see all 430 tests. GitHub runs them too, on every push.
+
+## Live demo script
+
+For the presentation (about 4 minutes). Start the app with `python -m aesmodes.web` so it works offline.
+
+1. **Encrypt & Decrypt page.** Pick **CBC**, click **🎲 Generate** for an AES-256 key, click **Example**, press **Encrypt**.
+2. Switch the output to **Base64**, then click **🔓 Decrypt this**: the message comes back with the same settings.
+3. Click **Generate** again and decrypt: show the clear error with a wrong key.
+4. Select the ciphertext, **right-click → Decrypt this**.
+5. Switch to **CTR**, set the initial counter with 🎲, encrypt, and show that the receiver needs the same counter.
+6. Click **🔍 Explain step by step**: the same message on *Learn › Modes*, block by block; open one block in *Inside AES*.
+7. **Experiments:** the ECB picture, then flip one bit and compare error propagation across the modes.
+8. **Compare modes:** tick "parallel" and "no error spread" in the helper; CTR is the answer.
+9. Finish with two quiz questions.
 
 ## References
 

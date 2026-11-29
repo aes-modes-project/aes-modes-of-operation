@@ -141,3 +141,22 @@ after decrypting with the wrong key.
 | `static/vendor/katex/` | KaTeX 0.16 (MIT license), bundled so the app works offline |
 
 The tests in `tests/test_web.py` check that the server's numbers match the FIPS-197 and core results.
+
+## Two parts: use and learn (v0.8)
+
+After the project review, the app was split by audience:
+
+- **Encrypt & Decrypt** (`#tool`, the home page, `static/js/tool.js`): for people who only want to
+  use AES. Mode buttons, a key field with 🎲 generation for each key size, the zero IV or a chosen CTR
+  counter, and the message. Helpers: copy/paste buttons, Hex/Base64 (Base64 input is detected on
+  paste), live length checks, *Decrypt this* / *Encrypt it again*, *Copy all details*, download,
+  <kbd>Ctrl</kbd>+<kbd>Enter</kbd>, and a right-click menu on any selected text (*Decrypt this*,
+  *Encrypt this*, *Copy*, *Explain step by step*). On the Modes page the right-click menu decrypts
+  with that page's mode, key and counter.
+- **Learn AES** (`#home` … `#quiz`): the numbered learning path, with a second menu row and *Next*
+  links. *Explain step by step* in the tool opens the same computation on page 3.
+
+The teaching facts about each mode (advantages, disadvantages, when to use it) live in one file,
+`static/js/guide.js`, and are shown by the tool, the Modes page and the Compare page.
+`static/js/compare.js` adds the "which mode fits my needs?" helper and `static/js/quiz.js` the quiz.
+All encryption still goes through `/api/mode`, which now also accepts Base64 ciphertext.

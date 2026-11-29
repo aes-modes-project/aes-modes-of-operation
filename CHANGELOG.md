@@ -2,6 +2,33 @@
 
 All notable changes to this project are documented here, one entry per development step.
 
+## [0.8.0] – Step 12: one app for using and learning AES (instructor feedback)
+Feedback from the project review: the audience is students and anyone who wants to use AES, so
+encrypting must be quick and simple, and learning should be a separate, richer part of the app.
+### Added
+- **Encrypt & Decrypt** is now the home page of the app: pick a mode, a key and go, with no reading
+  needed. Small helpers make it fast: 🎲 key generation for AES-128/192/256, a random initial counter,
+  copy and paste buttons, Hex/Base64 output (and Base64 input, auto-detected on paste), live checks of
+  the key and message length, **Decrypt this** (the ciphertext moves to the decrypt side with the same
+  settings), a **right-click menu** (select any ciphertext on the site → *Decrypt this*), *Copy all
+  details* for the receiver, download, and <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.
+- **Explain step by step**: opens the same computation on the Learn › Modes page, block by block.
+- **Learn AES** is a numbered path (Start here → 1 Inside AES → … → 6 Quiz) with a second menu row and
+  "Next" links. New pages: **5 · Compare modes** (advantages and disadvantages of each mode, when to use
+  and avoid it, a "which mode fits my needs?" helper, and the beyond-these-modes note on integrity) and
+  **6 · Quiz** (12 questions with explanations and links back to the pages).
+- The Modes page shows each mode's advantages and disadvantages; the Overview has a glossary.
+- Team work merged into the code: Carla's CFB/OFB helpers, feedback details, 50 tests and
+  verification doc (previously in a zip); Andrew's CTR desktop GUI and tests (from his branch);
+  tests for Christy's standalone ECB/CBC modules.
+- `tests/test_tool_page.py`, `tests/test_christy_ecb_cbc.py`, `tests/test_cfb_ofb.py`,
+  `tests/test_andrew_ctr.py` (430 tests in total).
+### Changed
+- `/api/mode` accepts Base64 ciphertext (`dataFormat: "base64"`) when decrypting.
+- Responsive layout for phones and tablets.
+### Fixed
+- The block details on the Modes page showed the word "null" for modes other than CFB/OFB.
+
 ## [0.7.0] – Step 11: the AES Encryptor
 ### Added
 - A separate website, the **AES Encryptor** (https://aes-modes-project.github.io/aes-modes-of-operation/encryptor/):
