@@ -175,6 +175,13 @@ There are two ways to open it, and both run the same code:
 | **6 · Quiz** | 12 questions with explanations and links back to the right page |
 | **7 · Videos & courses** | Recommended videos (Computerphile, Christof Paar), Coursera courses (Stanford, Colorado) and reading (NIST standards, textbooks) |
 
+Two more parts of the site:
+
+- **AES Assistant**: the chat button on every page answers questions from the site's own lessons
+  and links to the right page (in-browser retrieval, no AI service or API key).
+- **News**: recent AES research and headlines, refreshed every day by the publishing workflow
+  (`tools/fetch_news.py`).
+
 The **Encrypt & Decrypt** page (the home page) is the quick way in: no theory, just encrypt.
 
 | | |

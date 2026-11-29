@@ -1,6 +1,7 @@
 # Runs the tests, then publishes the learning app to GitHub Pages.
 #
 # Every pull request to main: run the tests (nothing is published).
+# Every day (schedule): rebuild and publish, so the News page gets fresh items.
 # Every push to main:
 #   1. test   - installs the requirements and runs all tests (pytest)
 #   2. deploy - builds the web version (tools/build_site.py) and publishes it to
@@ -15,6 +16,8 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: "17 4 * * *"          # every day: rebuild so the News page stays fresh
   workflow_dispatch:
 
 permissions:
@@ -59,6 +62,8 @@ jobs:
           tar xzf "pyodide-${PYODIDE_VERSION}.tgz"
       - name: Build the web version
         run: python tools/build_site.py --pyodide /tmp/pyodide/package --out _site
+      - name: Fetch AES news and research for the News page
+        run: python tools/fetch_news.py --out _site/static/news.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

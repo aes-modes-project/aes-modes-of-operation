@@ -8,7 +8,7 @@
   const LEARN = [["home", "Overview"], ["aes", "1 · How AES works"], ["keys", "2 · Key expansion"],
     ["modes", "3 · Modes of operation"], ["lab", "4 · Experiments"], ["compare", "5 · Compare modes"],
     ["quiz", "6 · Quiz"], ["resources", "7 · Videos & courses"]];
-  const NAMES = Object.fromEntries([["tool", "Encrypt & Decrypt"]].concat(LEARN.map(([id, n]) => [id, n.replace(/^\d · /, "")])));
+  const NAMES = Object.fromEntries([["tool", "Encrypt & Decrypt"], ["news", "AES news"]].concat(LEARN.map(([id, n]) => [id, n.replace(/^\d · /, "")])));
 
   /* ---------------------------------------------------------------- the rounds figure (Overview) */
   function homeDiagram() {
@@ -88,13 +88,13 @@
 
   function show() {
     const page = (location.hash || "#tool").slice(1);
-    const known = ["tool"].concat(LEARN.map((x) => x[0]));
+    const known = ["tool", "news"].concat(LEARN.map((x) => x[0]));
     const p = known.includes(page) ? page : "tool";
     if (current && current !== p) trail.push(current);
     if (trail.length > 50) trail.shift();
     current = p;
     updateBack();
-    const group = p === "tool" ? "use" : "learn";
+    const group = p === "tool" ? "use" : p === "news" ? "news" : "learn";
     document.body.dataset.group = group;
     $("#subnav").hidden = group !== "learn";
     $$(".page").forEach((s) => s.classList.toggle("active", s.id === `page-${p}`));

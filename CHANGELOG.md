@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here, one entry per development step.
 
+## [0.13.0] – AES Assistant and News
+### Added
+- **AES Assistant** (chat button on every page): ask a question and get the answer from the
+  site's own lessons, with a link to the page that explains it. It is the retrieval part of a
+  RAG system, done in the browser (BM25 ranking over `static/js/kb.js`, the mode facts in
+  `guide.js` and the quiz explanations): no AI service, no API key, works offline.
+- **News** page: recent AES research (IACR ePrint, arXiv) and headlines (Google News).
+  `tools/fetch_news.py` collects them when the site is published; the workflow now also runs
+  **every day** so the page stays fresh. Titles, sources, dates and links only.
+- Tests: the fetcher (offline, with sample feeds) and the assistant's answers to 19 common
+  questions (run with Node).
+
 ## [0.12.0] – Lighter pages
 ### Changed
 - **Learn AES** comes first in the top bar, then **Encrypt & Decrypt**.

@@ -78,5 +78,5 @@ App.pages.quiz = (() => {
     $("#page-quiz").scrollIntoView({ behavior: "smooth" });
   }
 
-  return { init };
+  return { init, questions: Q };
 })();
