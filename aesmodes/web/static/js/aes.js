@@ -23,7 +23,7 @@ App.pages.aes = (() => {
     $("#aes-block").value = "Two One Nine Two";   // a classic 16-character AES teaching example
     fmt = segmented("aes-fmt");
     op = segmented("aes-op", () => { setOpLabels(); $("#aes-block").value = ""; $("#aes-block").focus(); });
-    $("#aes-run").addEventListener("click", run);
+    $("#aes-run").addEventListener("click", () => run(true));
     $("#aes-r-copy").addEventListener("click", (e) => data && copyText(data.output, e.currentTarget));
     $("#aes-r-flip").addEventListener("click", flip);
     $("#aes-r-last").addEventListener("click", () => { if (data) { go(data.steps.length - 1); $("#aes-stage").scrollIntoView({ behavior: "smooth" }); } });
@@ -39,7 +39,7 @@ App.pages.aes = (() => {
       op.set("encrypt"); setOpLabels();
       $("#aes-block").value = p; fmt.set("hex"); run();
     });
-    [$("#aes-key"), $("#aes-block")].forEach((i) => i.addEventListener("keydown", (e) => { if (e.key === "Enter") run(); }));
+    [$("#aes-key"), $("#aes-block")].forEach((i) => i.addEventListener("keydown", (e) => { if (e.key === "Enter") run(true); }));
     $("#aes-first").addEventListener("click", () => go(0));
     $("#aes-prev").addEventListener("click", () => go(cur - 1));
     $("#aes-next").addEventListener("click", () => go(cur + 1));
@@ -72,10 +72,10 @@ App.pages.aes = (() => {
     const txt = toDecrypt ? null : bytesToText(data.output, false);
     if (txt !== null) { $("#aes-block").value = txt; fmt.set("text"); }
     else { $("#aes-block").value = data.output; fmt.set("hex"); }
-    run();
+    run(true);
   }
 
-  async function run() {
+  async function run(save = false) {          // save: the user pressed Encrypt / Decrypt (keep it in their history)
     stop();
     App.setKey($("#aes-key").value); syncKeyInputs();
     showError("aes-error", null);
@@ -87,6 +87,8 @@ App.pages.aes = (() => {
       data = await api("/api/aes", { key: App.state.key, block: raw, blockFormat: fmt.get(), operation });
     } catch (err) { showError("aes-error", err); $("#aes-result").hidden = true; return; }
     data.operation = data.operation || operation;
+    if (save === true && App.account) App.account.add({ kind: "aes", op: operation, bits: cleanHex(App.state.key).length * 4, key: cleanHex(App.state.key),
+      input: raw, inputFormat: fmt.get(), output: data.output });
     data.inputText = !dec() && fmt.get() === "text" ? raw : null;
     showResult();
     const note = $("#aes-note");
@@ -127,10 +129,10 @@ App.pages.aes = (() => {
   }
 
   /* called from the Modes page: "open this block in the AES visualizer" */
-  function load(keyHex, blockHex) {
+  function load(keyHex, blockHex, operation = "encrypt", format = "hex") {
     App.setKey(keyHex); syncKeyInputs();
-    op.set("encrypt"); setOpLabels();
-    $("#aes-block").value = blockHex; fmt.set("hex");
+    op.set(operation); setOpLabels();
+    $("#aes-block").value = blockHex; fmt.set(format || "hex");
     location.hash = "#aes";
     run();
   }

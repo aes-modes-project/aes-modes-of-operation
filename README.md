@@ -104,7 +104,7 @@ aes-modes-of-operation/
 │       │   └── js/            # guide.js (facts about each mode, used everywhere), tool.js,
 │       │                      # aes.js, keys.js, modes.js, lab.js, birthday.js, compare.js,
 │       │                      # quiz.js, assistant.js + kb.js + llm-worker.js (Qwen3), news.js,
-│       │                      # main.js, common.js
+│       │                      # account.js (sign in + encrypted history), main.js, common.js
 │       ├── static/sw.js, static/manifest.webmanifest, static/icons/   # installable app
 │       └── encryptor/         # forwards the old Encryptor link to the main page
 ├── tests/                     # 470+ tests, run on every push and pull request
@@ -189,6 +189,10 @@ Two more parts of the site:
 
 - **AES Assistant**: the chat button on every page answers questions from the site's own lessons
   and links to the right page (in-browser retrieval, no AI service or API key).
+- **Accounts** (*Sign in* in the top bar): create an account and everything you encrypt or decrypt
+  (message, ciphertext, key, mode, files used) is saved on the **My history** page, where you can search
+  it, open an item again, export it or delete it. The history is **encrypted with AES-256** using a key
+  made from your password (PBKDF2), and stays on your device: there is no server and nothing is uploaded.
 - **News**: recent AES research and headlines, refreshed every day by the publishing workflow
   (`tools/fetch_news.py`).
 
@@ -201,6 +205,8 @@ Two more parts of the site:
 | ![AES-256 key expansion](docs/images/keys-aes256-subword.png) | ![Dark theme](docs/images/tool-dark.png) |
 
 ![CBC block diagram with real values](docs/images/modes-cbc-chain.png)
+
+![My history: the encrypted history of a signed-in user](docs/images/account-history.png)
 
 ![The ECB picture](docs/images/lab-ecb-picture.png)
 

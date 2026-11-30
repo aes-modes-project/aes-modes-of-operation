@@ -280,6 +280,8 @@ App.pages.tool = (() => {
       if (dec) { setMode(r.mode); if (r.counter) $("#t-ctr").value = r.counter; }
       showFileOut();
       showMediaResult(r, dec);
+      App.account && App.account.add({ kind: kind.get(), op: dec ? "decrypt" : "encrypt", mode: r.mode, bits: r.keyBits, key,
+        counter: r.counter || null, name: F.file.name, inBytes: r.inBytes || F.file.size, outName: r.name, outBytes: r.outBytes });
     } catch (err) {
       showError("t-error", new Error(err.message + (dec ? " The key must be exactly the one used to encrypt the file." : "")));
       hideOutput();
@@ -418,6 +420,8 @@ App.pages.tool = (() => {
       const r = await api("/api/mode", { mode: S.mode, operation: op.get(), key, data, dataFormat: inFmt.get(), counter });
       S.last = Object.assign(r, { key, input: data, inputFormat: inFmt.get() });
       showOutput();
+      App.account && App.account.add({ kind: "text", op: r.operation, mode: S.mode, bits: r.keyBits, key, counter,
+        input: data, inputFormat: inFmt.get(), output: r.operation === "decrypt" && r.outputText !== null ? r.outputText : r.output });
       if (S.auto) copyText(outputValue(), null, r.operation === "encrypt"
         ? "✓ Ciphertext copied to your clipboard" : "✓ Decrypted message copied to your clipboard");
     } catch (err) {
@@ -512,7 +516,7 @@ App.pages.tool = (() => {
 
   /* ---------------------------------------------------------------- called from elsewhere */
   /* fill the tool from another page or the right-click menu */
-  function open({ operation, data, mode, key, counter, run: go = true }) {
+  function open({ operation, data, mode, key, counter, format, run: go = true }) {
     location.hash = "#tool";
     if (kind.get() !== "text") setKind("text");
     if (mode) setMode(mode);
@@ -520,7 +524,7 @@ App.pages.tool = (() => {
     if (counter && mode === "CTR") $("#t-ctr").value = counter;
     setOp(operation);
     $("#t-in").value = data;
-    if (operation === "decrypt") autoDetectCipher(); else inFmt.set("text");
+    if (operation === "decrypt") autoDetectCipher(); else inFmt.set(format === "hex" ? "hex" : "text");
     updateInInfo();
     if (go) run();
   }

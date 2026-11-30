@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here, one entry per development step.
 
+## [0.19.0] – Accounts and an encrypted history
+### Added
+- **Sign in / Create account** (top bar) and a **My history** page. Everything you encrypt or decrypt
+  (messages, ciphertexts, keys, modes, CTR counters, the names and sizes of files, images and videos,
+  and the blocks run in *How AES works*) is saved to your account.
+- The history is **encrypted with AES-256-GCM** under a key derived from your password with PBKDF2-SHA-256
+  (250 000 rounds, random salt); the password itself is never stored. Kept on the device (localStorage),
+  works offline, nothing is sent anywhere. "Keep me signed in" keeps the key as a non-extractable CryptoKey.
+- On the history page: search, Encrypted / Decrypted filter, *Open again* (loads the entry back into
+  Encrypt & Decrypt or How AES works), copy result or key, delete one item, clear, export as JSON,
+  turn saving off, sign out, delete the account.
+
 ## [0.18.1] – Key expansion player
 ### Added
 - **Key expansion → Play**: pressing *Expand key* walks through the words one by one (w4 onward),

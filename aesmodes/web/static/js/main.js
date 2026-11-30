@@ -8,7 +8,7 @@
   const LEARN = [["home", "Overview"], ["aes", "1 · How AES works"], ["keys", "2 · Key expansion"],
     ["modes", "3 · Modes of operation"], ["lab", "4 · Experiments"], ["compare", "5 · Compare modes"],
     ["quiz", "6 · Quiz"]];
-  const NAMES = Object.fromEntries([["welcome", "Home"], ["tool", "Encrypt & Decrypt"], ["news", "AES news"], ["resources", "Videos & courses"]].concat(LEARN.map(([id, n]) => [id, n.replace(/^\d · /, "")])));
+  const NAMES = Object.fromEntries([["welcome", "Home"], ["tool", "Encrypt & Decrypt"], ["news", "AES news"], ["resources", "Videos & courses"], ["account", "My account"]].concat(LEARN.map(([id, n]) => [id, n.replace(/^\d · /, "")])));
 
   /* ---------------------------------------------------------------- the rounds figure (Overview) */
   function homeDiagram() {
@@ -79,13 +79,13 @@
       installApp();
       if (current) return;
     }
-    const known = ["welcome", "tool", "news", "resources"].concat(LEARN.map((x) => x[0]));
+    const known = ["welcome", "tool", "news", "resources", "account"].concat(LEARN.map((x) => x[0]));
     const p = known.includes(page) ? page : "welcome";
     if (current && current !== p) trail.push(current);
     if (trail.length > 50) trail.shift();
     current = p;
     updateBack();
-    const group = p === "welcome" ? "welcome" : p === "tool" ? "use" : p === "news" ? "news" : p === "resources" ? "resources" : "learn";
+    const group = p === "welcome" ? "welcome" : p === "tool" ? "use" : p === "news" ? "news" : p === "resources" ? "resources" : p === "account" ? "account" : "learn";
     document.body.dataset.group = group;
     $("#subnav").hidden = group !== "learn";
     $$(".page").forEach((s) => s.classList.toggle("active", s.id === `page-${p}`));

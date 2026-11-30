@@ -186,6 +186,27 @@ The model is a one-time download (about 1 GB or 400 MB) kept in the browser's ca
 |---|---|
 | ![AES Assistant](images/assistant.png) | ![News](images/news.png) |
 
+### Accounts and My history (top bar)
+*Sign in* opens the account page. Because the site has no server, accounts live in the browser
+(`static/js/account.js`):
+
+1. **Create account**: a random 16-byte salt is generated and **PBKDF2-SHA-256** (250 000 rounds) turns the
+   password into a 256-bit key. Only the salt and a short check value encrypted with that key are stored;
+   the password never is.
+2. **Sign in**: the key is derived again; if the check value decrypts (AES-GCM rejects a wrong key), the
+   password was right.
+3. **History**: every Encrypt / Decrypt (text, file, image, video, and *How AES works*) adds an entry with the
+   mode, key size, key, counter, input and result (for files: names and sizes). The list is stored as one
+   JSON value encrypted with **AES-256-GCM** (Web Crypto) in `localStorage` (`aes.vault.<user>`), up to 500 entries.
+4. **Keep me signed in** stores the key in IndexedDB as a non-extractable `CryptoKey`, so a reload keeps
+   you signed in without saving the password.
+
+The history page has search, an Encrypted / Decrypted filter, *Open again*, copy, delete, clear,
+export (JSON, not encrypted), a switch to stop saving, sign out and delete account. Each browser has its
+own accounts (no sync between devices), and a forgotten password cannot be recovered.
+
+![My history](images/account-history.png)
+
 ## Server API
 
 | Method | Path | Body | Returns |
@@ -224,6 +245,7 @@ after decrypting with the wrong key.
 | `static/js/aes.js`, `keys.js`, `modes.js`, `lab.js`, `birthday.js`, `compare.js`, `quiz.js` | one file per lesson or experiment |
 | `static/js/guide.js` | the facts about each mode, used on every page |
 | `static/js/assistant.js`, `kb.js` | the AES Assistant and what it knows |
+| `static/js/account.js` | sign in / create account and the encrypted history (My history page) |
 | `static/js/news.js`, `static/news.json` | the News page and its data |
 | `static/manifest.webmanifest`, `static/sw.js`, `static/icons/` | the installable app |
 | `static/vendor/katex/` | KaTeX (MIT license), bundled so formulas work offline |
@@ -232,4 +254,5 @@ after decrypting with the wrong key.
 
 Tests: `tests/test_web.py`, `test_api_and_site.py` and `test_tool_page.py` check the pages and the API
 against FIPS-197 and the core code; `test_birthday.py`, `test_quiz.py`, `test_assistant.py` and
-`test_news.py` cover the newer parts.
+`test_news.py` cover the newer parts; `test_account.py` checks the account page is wired up and runs
+`tests/account_check.js` (Node) to test the encryption of the history.
