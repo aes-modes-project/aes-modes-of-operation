@@ -44,7 +44,7 @@ App.pages.modes = (() => {
   const MODES = Object.keys(INFO);
 
   let mode = "CBC";
-  let op, fmt, result = null, selBlock = 0;
+  let op, fmt, result = null, selBlock = 0, lastPlain = null;
 
   /* ---------------------------------------------------------------- setup */
   function init() {
@@ -56,7 +56,14 @@ App.pages.modes = (() => {
     MODES.forEach((m) => {
       const b = el("button", { class: "mode-tab", style: { "--c": `var(--${m})` } }, el("b", {}, m), el("span", {}, MODE_GUIDE[m].short));
       b.dataset.m = m;
-      b.addEventListener("click", () => { setMode(m); run(); });
+      b.addEventListener("click", () => {
+        // a ciphertext only decrypts in the mode that made it: switching mode while decrypting
+        // goes back to encrypting the same message, so the new mode's ciphertext is shown
+        if (op.get() === "decrypt" && lastPlain) {
+          op.set("encrypt"); $("#mode-data").value = lastPlain.text; onOpChange("encrypt"); fmt.set(lastPlain.fmt);
+        }
+        setMode(m); run();
+      });
       tabs.append(b);
     });
     $("#mode-run").addEventListener("click", run);
@@ -95,6 +102,8 @@ App.pages.modes = (() => {
         dataFormat: fmt.get(), counter: mode === "CTR" ? $("#mode-ctr").value : null,
       });
     } catch (err) { showError("mode-error", err); return; }
+    if (result.operation === "encrypt") lastPlain = { text: $("#mode-data").value, fmt: fmt.get() };
+    else if (result.outputText !== null) lastPlain = { text: result.outputText, fmt: "text" };
     selBlock = 0;
     renderExplain(); renderPadding(); renderChain(); renderDetail(); renderResult();
   }
@@ -315,29 +324,36 @@ App.pages.modes = (() => {
   /* ---------------------------------------------------------------- result */
   function renderResult() {
     const r = result, box = $("#mode-result");
-    box.innerHTML = "";
+    box.innerHTML = ""; box.hidden = false;
     const dec = r.operation === "decrypt";
-    const rows = [
-      ["mode", `${r.mode}${r.iv ? " (IV = 00…00)" : ""}${r.counter ? ` (T₁ = ${r.counter})` : ""}`],
-      ["cipher", `AES-${r.keyBits} (${{ 128: 10, 192: 12, 256: 14 }[r.keyBits]} rounds per block)`],
-      [dec ? "plaintext (hex)" : "ciphertext (hex)", groupHex(r.output)],
-      dec ? ["plaintext (text)", r.outputText === null ? "(not valid UTF-8 text)" : r.outputText] : null,
-      ["length", `${r.output.length / 2} bytes${dec ? "" : ` (${r.messageLength} message + ${r.padCount} padding)`}`],
-    ].filter(Boolean);
-    const copy = el("button", { class: "btn small", onclick: (e) => {
-      navigator.clipboard && navigator.clipboard.writeText(r.output);
-      e.target.textContent = "Copied"; setTimeout(() => (e.target.textContent = "Copy hex"), 1200);
-    } }, "Copy hex");
-    const flip = el("button", { class: "btn small primary", onclick: () => {
+    const input = $("#mode-data").value;
+    const rounds = { 128: 10, 192: 12, 256: 14 }[r.keyBits];
+    const side = (label, main, sub, cls) => el("div", { class: "mr-side" },
+      el("span", { class: "mr-k" }, label), el("div", { class: "mr-v " + (cls || "") }, main), sub ? el("small", { class: "muted" }, sub) : null);
+    const inSide = dec
+      ? side("Ciphertext (hex)", groupHex(input.replace(/[^0-9a-fA-F]/g, "").toLowerCase()), null, "mono")
+      : side("Your message", fmt.get() === "hex" ? groupHex(input.replace(/[^0-9a-fA-F]/g, "").toLowerCase()) : input, null, fmt.get() === "hex" ? "mono" : "text");
+    const outSide = dec
+      ? side("Decrypted message", r.outputText === null ? groupHex(r.output) : r.outputText,
+          r.outputText === null ? "not valid text, shown in hex" : `hex: ${groupHex(r.output)}`, r.outputText === null ? "mono" : "text")
+      : side("Ciphertext (hex)", groupHex(r.output),
+          `${r.output.length / 2} bytes = ${r.messageLength} message + ${r.padCount} padding`, "mono");
+    const copy = el("button", { class: "btn small", type: "button", onclick: (e) => {
+      navigator.clipboard && navigator.clipboard.writeText(dec && r.outputText !== null ? r.outputText : r.output);
+      e.currentTarget.textContent = "Copied"; const b = e.currentTarget; setTimeout(() => (b.textContent = dec ? "Copy message" : "Copy ciphertext"), 1200);
+    } }, dec ? "Copy message" : "Copy ciphertext");
+    const flip = el("button", { class: "btn small primary", type: "button", id: "mode-flip", onclick: () => {
       op.set(dec ? "encrypt" : "decrypt");
       $("#mode-data").value = dec ? (r.outputText ?? r.output) : r.output;
       if (dec && r.outputText === null) fmt.set("hex"); else if (dec) fmt.set("text");
       onOpChange(op.get()); run();
     } }, dec ? "Encrypt it again →" : "Decrypt this ciphertext →");
-    box.append(el("h2", { html: `<span class="secnum">3.4</span>Result` }),
-      el("div", { class: "result-box" }, rows.flatMap(([k, v]) => [el("div", { class: "k" }, k),
-        el("div", { class: "v" + (k === "plaintext (text)" ? " text" : "") }, v)])),
-      el("p", { style: { marginTop: "12px", display: "flex", gap: "8px" } }, copy, flip));
+    box.append(
+      el("div", { class: "mr-head" },
+        el("h2", {}, dec ? "Decryption result" : "Encryption result"),
+        el("span", { class: "muted" }, `${r.mode}${r.iv ? " · IV = 00…00" : ""}${r.counter ? ` · T₁ = ${r.counter}` : ""} · AES-${r.keyBits} (${rounds} rounds per block)`)),
+      el("div", { class: "mr-grid" }, inSide, el("span", { class: "mr-arrow", "aria-hidden": "true" }, "→"), outSide),
+      el("p", { class: "mr-actions" }, copy, flip));
   }
 
   /* used by the Encrypt & Decrypt tool ("Explain step by step") */

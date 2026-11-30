@@ -1098,3 +1098,16 @@ body[data-group="account"] .acct-btn { border-color: var(--ink); }
 .acct-io code.plain { font-family: inherit; }
 .acct-item-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-left: -7px; }
 .acct-del { color: var(--bad); }
+
+/* ---------------------------------------------------------------- modes: result right under the controls */
+.mode-result { margin-top: 16px; background: linear-gradient(120deg, var(--info-bg), var(--sheet)); }
+.mode-result .mr-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-bottom: 12px; }
+.mode-result .mr-head h2 { margin: 0; }
+.mode-result .mr-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 18px; align-items: start; }
+.mode-result .mr-arrow { font-size: 26px; color: var(--muted); align-self: center; }
+.mode-result .mr-k { display: block; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.mode-result .mr-v { font-size: 17px; overflow-wrap: anywhere; line-height: 1.5; }
+.mode-result .mr-v.mono { font-family: var(--mono); font-size: 15.5px; }
+.mode-result small { display: block; margin-top: 6px; overflow-wrap: anywhere; }
+.mode-result .mr-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+@media (max-width: 760px) { .mode-result .mr-grid { grid-template-columns: 1fr; } .mode-result .mr-arrow { transform: rotate(90deg); justify-self: start; } }

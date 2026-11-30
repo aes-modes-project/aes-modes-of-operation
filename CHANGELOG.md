@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here, one entry per development step.
 
+## [0.19.1] – Modes: the result at the top
+### Changed
+- **Modes of operation**: the result now appears right under the controls, before the explanations:
+  your message → its ciphertext after encrypting, and the ciphertext → the decrypted message after
+  decrypting, with *Copy* and *Decrypt this ciphertext* / *Encrypt it again*.
+- Choosing another mode while decrypting now encrypts the same message in the new mode (a ciphertext only
+  decrypts correctly in the mode that made it).
+- AES Assistant: "not secure" and "unsafe" are understood as "insecure".
+
 ## [0.19.0] – Accounts and an encrypted history
 ### Added
 - **Sign in / Create account** (top bar) and a **My history** page. Everything you encrypt or decrypt
