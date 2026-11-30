@@ -19,7 +19,8 @@ const Assistant = (() => {
     [/\bnonce\b/g, "iv counter"], [/advanced encryption standard/g, "aes"], [/key schedule/g, "keyexpansion"],
     [/key expansion/g, "keyexpansion"], [/s-box|s box/g, "sbox"], [/mix columns/g, "mixcolumns"],
     [/shift rows/g, "shiftrows"], [/sub bytes/g, "subbytes"], [/add round key/g, "addroundkey"],
-    [/round keys?/g, "roundkey"], [/\bgcm\b/g, "gcm authenticated"], [/\bsafe\b|\bsecure\b/g, "secure"],
+    [/round keys?/g, "roundkey"], [/\bgcm\b/g, "gcm authenticated"], [/\bnot (?:secure|safe)\b|\bunsafe\b|\bunsecure\b/g, "insecure"],
+    [/\bsafe\b|(?<!in)\bsecure\b/g, "secure"],
   ];
   const stem = (w) => w.length > 4 ? w.replace(/(ing|ed|es|s)$/, "") : w;
   function terms(text) {
