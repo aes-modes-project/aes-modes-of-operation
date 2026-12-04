@@ -39,7 +39,7 @@ App.pages.aes = (() => {
       op.set("encrypt"); setOpLabels();
       $("#aes-block").value = p; fmt.set("hex"); run();
     });
-    [$("#aes-key"), $("#aes-block")].forEach((i) => i.addEventListener("keydown", (e) => { if (e.key === "Enter") run(true); }));
+    [$("#aes-key"), $("#aes-block")].forEach((i) => i.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); run(true); } }));
     $("#aes-first").addEventListener("click", () => go(0));
     $("#aes-prev").addEventListener("click", () => go(cur - 1));
     $("#aes-next").addEventListener("click", () => go(cur + 1));

@@ -7,7 +7,7 @@ All notable changes to this project are documented here, one entry per developme
 - The workflow no longer runs every day: it runs on every push and pull request, and can be started by
   hand (*Actions → Run workflow*). The News page is refreshed each time the website is published.
 - Publishing retries once when GitHub cannot find the uploaded site yet.
-- **How AES works**: a much wider plaintext / ciphertext box (larger text, room for all 32 hex digits)
+- **How AES works**: the plaintext / ciphertext is typed in a full-width, paragraph-sized box (Enter runs it)
   and a larger result line.
 
 ## [0.19.1] – Modes: the result at the top
