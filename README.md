@@ -9,7 +9,7 @@ and its five modes of operation work**, step by step, with your own key and text
 
 | **Learn AES** | **Encrypt & Decrypt** | **News** and **Videos & courses** |
 |---|---|---|
-| A numbered path: how AES works (with *your* key and plaintext, every step), key expansion, the five modes block by block, experiments, advantages and disadvantages of each mode, and a quiz with **new questions every time**. | Pick a mode, generate or paste a key, get the ciphertext. **Messages, files, images and videos** (up to 25 MB; images and videos are previewed and play back after decrypting), copy/paste buttons, Hex/Base64, *Decrypt this*, right-click to decrypt, Ctrl+Enter. | Recent AES research (IACR ePrint, arXiv) and headlines, refreshed every day; recommended videos, courses and reading. |
+| A numbered path: how AES works (with *your* key and plaintext, every step), key expansion, the five modes block by block, experiments, advantages and disadvantages of each mode, and a quiz with **new questions every time**. | Pick a mode, generate or paste a key, get the ciphertext. **Messages, files, images and videos** (up to 25 MB; images and videos are previewed and play back after decrypting), copy/paste buttons, Hex/Base64, *Decrypt this*, right-click to decrypt, Ctrl+Enter. | Recent AES research (IACR ePrint, arXiv) and headlines, refreshed on every publish; recommended videos, courses and reading. |
 
 Also on every page:
 

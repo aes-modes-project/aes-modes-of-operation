@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here, one entry per development step.
 
+## [0.19.2] – Publishing
+### Changed
+- The workflow no longer runs every day: it runs on every push and pull request, and can be started by
+  hand (*Actions → Run workflow*). The News page is refreshed each time the website is published.
+- Publishing retries once when GitHub cannot find the uploaded site yet.
+
 ## [0.19.1] – Modes: the result at the top
 ### Changed
 - **Modes of operation**: the result now appears right under the controls, before the explanations:
