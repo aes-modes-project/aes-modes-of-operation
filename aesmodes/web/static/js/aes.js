@@ -47,7 +47,7 @@ App.pages.aes = (() => {
     $("#aes-play").addEventListener("click", togglePlay);
     $("#aes-slider").addEventListener("input", (e) => go(+e.target.value));
     document.addEventListener("keydown", (e) => {
-      if (location.hash !== "#aes" || !data || e.target.tagName === "INPUT") return;
+      if (location.hash !== "#aes" || !data || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
       if (e.key === "ArrowRight") { go(cur + 1); e.preventDefault(); }
       if (e.key === "ArrowLeft") { go(cur - 1); e.preventDefault(); }
       if (e.key === " ") { togglePlay(); e.preventDefault(); }
