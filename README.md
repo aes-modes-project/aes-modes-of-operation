@@ -69,7 +69,7 @@ classic **modes of operation**: ECB, CBC, CFB, OFB and Counter (CTR).
 
 | Member | Code they own | Tests and docs |
 |---|---|---|
-| **Nour Alkhatib** | AES core (`aes_core.py`, `fastaes.py`), padding, CTR (`ctr.py`), `modes.py`, the web app (Encrypt & Decrypt + Learn AES), file encryption, the installable app, integration | FIPS-197 / NIST tests, site tests, most of `docs/` |
+| **Nour Al Khatib** | AES core (`aes_core.py`, `fastaes.py`), padding, CTR (`ctr.py`), `modes.py`, the web app (Encrypt & Decrypt + Learn AES), file encryption, the installable app, integration | FIPS-197 / NIST tests, site tests, most of `docs/` |
 | **Christy Khaddaa** | ECB and CBC (`ecb.py`, `cbc.py`), with text input and all key sizes | `tests/test_christy_ecb_cbc.py` |
 | **Carla Doumit** | CFB and OFB (`cfb.py`, `ofb.py`, one shared loop per mode), the feedback values in the block diagrams, the first "Use AES" page and its how-to guide | `tests/test_cfb_ofb.py` (50 tests), `docs/cfb-ofb-verification.md` |
 | **Andrew Sleiman** | The desktop app (`desktop.py`, Tkinter, all five modes) | `tests/test_andrew_ctr.py` |

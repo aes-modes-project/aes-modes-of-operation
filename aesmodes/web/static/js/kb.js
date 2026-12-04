@@ -95,5 +95,5 @@ const KB = [
   { t: "AES news", q: "news latest research new attacks papers updates", go: "#news",
     a: "The <a href=\"#news\">News</a> page lists recent AES research papers and headlines, refreshed each time the site is published." },
   { t: "Who made this site?", q: "who made built team authors project", go: "#home",
-    a: "It was built from scratch by Nour Alkhatib, Christy Khaddaa, Carla Doumit and Andrew Sleiman." },
+    a: "It was built from scratch by Nour Al Khatib, Christy Khaddaa, Carla Doumit and Andrew Sleiman." },
 ];

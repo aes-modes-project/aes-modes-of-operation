@@ -10,7 +10,7 @@ Each mode lives in its own file:
     cbc.py  CBC  Cipher Block Chaining      (Christy Khaddaa)
     cfb.py  CFB  Cipher Feedback            (Carla Doumit)
     ofb.py  OFB  Output Feedback            (Carla Doumit)
-    ctr.py  CTR  Counter                    (Nour Alkhatib)
+    ctr.py  CTR  Counter                    (Nour Al Khatib)
 
 and what they share (result types, checks, the CTR counter) is in blocks.py.
 Everything is re-exported here, so `from aesmodes.modes import cbc_encrypt` works.
