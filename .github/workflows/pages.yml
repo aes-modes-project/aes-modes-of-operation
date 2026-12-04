@@ -1,7 +1,7 @@
 # Runs the tests, then publishes the learning app to GitHub Pages.
 #
 # Every pull request to main: run the tests (nothing is published).
-# Every day (schedule): rebuild and publish, so the News page gets fresh items.
+# By hand (Actions -> Run workflow): rebuild and publish, e.g. to refresh the News page.
 # Every push to main:
 #   1. test   - installs the requirements and runs all tests (pytest)
 #   2. deploy - builds the web version (tools/build_site.py) and publishes it to
@@ -16,8 +16,6 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
-  schedule:
-    - cron: "17 4 * * *"          # every day: rebuild so the News page stays fresh
   workflow_dispatch:
 
 permissions:

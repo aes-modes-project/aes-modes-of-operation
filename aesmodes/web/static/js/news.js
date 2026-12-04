@@ -1,6 +1,6 @@
 /* news.js - the News page: recent AES research and headlines.
    static/news.json is written by tools/fetch_news.py when the site is published
-   (and once a day), so this page only reads a small file: no tracking, no API keys. */
+   (or when the workflow is run by hand), so this page only reads a small file: no tracking, no API keys. */
 "use strict";
 
 App.pages.news = (() => {
@@ -28,10 +28,10 @@ App.pages.news = (() => {
     const list = $("#news-list"), meta = $("#news-meta");
     list.innerHTML = "";
     const items = (data && data.items) || [];
-    meta.textContent = data && data.updated ? `Updated ${fmtDate(data.updated.slice(0, 10))} · refreshed every day` : "";
+    meta.textContent = data && data.updated ? `Updated ${fmtDate(data.updated.slice(0, 10))}` : "";
     if (!items.length) {
       list.append(el("div", { class: "news-empty paper" },
-        el("p", { html: "News is collected automatically every day on the published website." }),
+        el("p", { html: "News is collected automatically each time the website is published." }),
         el("p", {}, el("a", { class: "btn primary", href: "https://aes-modes-project.github.io/aes-modes-of-operation/#news", target: "_blank", rel: "noopener" }, "Open the live News page →"))));
       return;
     }

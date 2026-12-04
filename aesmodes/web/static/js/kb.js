@@ -93,7 +93,7 @@ const KB = [
   { t: "Learning resources", q: "learn more videos courses books coursera youtube recommend", go: "#resources",
     a: "See <a href=\"#resources\">Videos &amp; courses</a>: Computerphile's AES video, Christof Paar's lectures, Stanford's Cryptography I on Coursera, and the official NIST documents." },
   { t: "AES news", q: "news latest research new attacks papers updates", go: "#news",
-    a: "The <a href=\"#news\">News</a> page lists recent AES research papers and headlines, refreshed every day." },
+    a: "The <a href=\"#news\">News</a> page lists recent AES research papers and headlines, refreshed each time the site is published." },
   { t: "Who made this site?", q: "who made built team authors project", go: "#home",
     a: "It was built from scratch by Nour Alkhatib, Christy Khaddaa, Carla Doumit and Andrew Sleiman." },
 ];

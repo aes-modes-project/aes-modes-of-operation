@@ -3,7 +3,7 @@ fetch_news.py - collect recent AES news and research for the website's News page
 
     python tools/fetch_news.py --out _site/static/news.json
 
-Run by the GitHub Actions workflow on every publish and once a day. It reads three
+Run by the GitHub Actions workflow on every publish. It reads three
 public feeds, keeps the items about AES, and writes a small JSON file that the page
 shows (title, link, source, date only). It uses only the standard library, never
 fails the build (a source that does not answer is skipped), and keeps at most 40 items.

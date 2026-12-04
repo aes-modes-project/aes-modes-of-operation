@@ -15,7 +15,7 @@ The parts, plus the helpers on every page:
 |---|---|---|
 | **Learn AES** | students | an overview and six numbered lessons: How AES works, Key expansion, Modes of operation, Experiments, Compare modes, Quiz |
 | **Encrypt & Decrypt** | everyone | encrypt or decrypt a message or a file with any mode and key size |
-| **News** | everyone | recent AES research and headlines, refreshed every day |
+| **News** | everyone | recent AES research and headlines, refreshed on every publish |
 | **Videos & courses** | everyone | recommended videos, online courses and reading |
 | **AES Assistant** | everyone | the chat button: a RAG chatbot; finds the lesson passages and, with AI answers on, Qwen3 writes the answer on your device |
 | **Get the app** | everyone | installs the site as an app on iPhone, Android and desktop (instructions or the browser's install prompt) |
@@ -62,7 +62,7 @@ shows which one is in use.
    `npm pack pyodide@0.26.4`, runs `python tools/build_site.py --pyodide <folder>`, and publishes the
    resulting `_site/` folder to GitHub Pages.
 
-The workflow also runs **every day** (so the News page stays fresh) and on every pull request (tests only).
+The workflow also runs on every pull request (tests only), and it can be started by hand from the Actions tab (*Run workflow*) to refresh the News page.
 
 One-time setup (already done for this repo): **Settings → Pages → Build and deployment → Source: GitHub
 Actions**.
@@ -168,7 +168,7 @@ Recommended videos, online courses and reading (NIST standards, textbooks), next
 
 ### News and the AES Assistant
 **News** lists recent AES papers (IACR ePrint, arXiv) and headlines (Google News), collected by
-`tools/fetch_news.py` when the site is published and every day.
+`tools/fetch_news.py` every time the site is published.
 
 The **AES Assistant** is a RAG chatbot (retrieval-augmented generation) that runs entirely in the browser:
 

@@ -62,7 +62,7 @@ classic **modes of operation**: ECB, CBC, CFB, OFB and Counter (CTR).
 - [x] **Step 10 – Web version**: the learning app online on GitHub Pages, with tests run on every push
 - [x] **Step 11 – File encryption**: real files in any mode and key size, now part of Encrypt & Decrypt ([docs](docs/encryptor.md))
 - [x] **Step 12 – Instructor feedback**: one app with *Encrypt & Decrypt* (quick use) and *Learn AES* (pros and cons of each mode, quiz), usability helpers, all team members' work merged
-- [x] **Step 13 – Going further**: your own input in *How AES works*, a quiz that changes every time, the AES Assistant, a daily News page and the **Birthday attack simulator**
+- [x] **Step 13 – Going further**: your own input in *How AES works*, a quiz that changes every time, the AES Assistant, a News page and the **Birthday attack simulator**
 - [ ] **Step 14 – Report and presentation**: written report, live demo ([demo script](#live-demo-script)), video
 
 ## Team & contributions
@@ -122,9 +122,9 @@ aes-modes-of-operation/
 │   └── test_filecrypt.py      # FastAES, streaming modes, .aesm files, command line
 ├── docs/                      # one page per topic and per mode, plus screenshots
 ├── tools/build_site.py        # builds the web version for GitHub Pages
-├── tools/fetch_news.py        # collects the AES news (run daily by the workflow)
+├── tools/fetch_news.py        # collects the AES news (run by the workflow on every publish)
 ├── .github/
-│   ├── workflows/pages.yml    # tests on every push and pull request; publishes from main; daily news
+│   ├── workflows/pages.yml    # tests on every push and pull request; publishes from main, with fresh news
 │   └── pull_request_template.md
 ├── CONTRIBUTING.md            # team workflow: upload → pull request → review
 ├── CHANGELOG.md               # what changed in each step
@@ -193,7 +193,7 @@ Two more parts of the site:
   (message, ciphertext, key, mode, files used) is saved on the **My history** page, where you can search
   it, open an item again, export it or delete it. The history is **encrypted with AES-256** using a key
   made from your password (PBKDF2), and stays on your device: there is no server and nothing is uploaded.
-- **News**: recent AES research and headlines, refreshed every day by the publishing workflow
+- **News**: recent AES research and headlines, refreshed each time the website is published
   (`tools/fetch_news.py`).
 
 | How AES works, with your own input | Birthday attack simulator |
