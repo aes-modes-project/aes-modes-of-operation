@@ -68,5 +68,14 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+      # GitHub sometimes cannot find the just-uploaded artifact on the first try
+      # ("No artifacts named github-pages were found"), so wait and try once more.
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Wait before retrying the deployment
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+      - name: Retry the deployment
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
