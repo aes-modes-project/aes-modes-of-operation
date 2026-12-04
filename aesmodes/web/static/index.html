@@ -373,7 +373,7 @@
       <div class="seg" id="aes-op"><button data-v="encrypt" class="on" type="button"><svg class="ic"><use href="#i-lock"/></svg>Encrypt</button><button data-v="decrypt" type="button"><svg class="ic"><use href="#i-unlock"/></svg>Decrypt</button></div></div>
     <label class="field grow"><span>Key <i>K</i> (32, 48 or 64 hex digits)</span>
       <input id="aes-key" class="mono" spellcheck="false"></label>
-    <label class="field grow aes-block-field"><span id="aes-block-label">Plaintext (one block: 16 characters)</span>
+    <label class="field grow para-field"><span id="aes-block-label">Plaintext (one block: 16 characters)</span>
       <div class="input-with-toggle">
         <textarea id="aes-block" rows="3" spellcheck="false" placeholder="Type up to 16 characters"></textarea>
         <div class="seg" id="aes-fmt"><button data-v="text" class="on">text</button><button data-v="hex">hex</button></div>
@@ -456,9 +456,9 @@
     <div class="seg big" id="mode-op"><button data-v="encrypt" class="on">Encrypt</button><button data-v="decrypt">Decrypt</button></div>
     <label class="field grow"><span>Key <i>K</i> (32, 48 or 64 hex digits)</span>
       <input id="mode-key" class="mono" spellcheck="false"></label>
-    <label class="field grow2"><span id="mode-data-label">Message</span>
+    <label class="field grow2 para-field"><span id="mode-data-label">Message</span>
       <div class="input-with-toggle">
-        <input id="mode-data" spellcheck="false">
+        <textarea id="mode-data" rows="3" spellcheck="false" placeholder="Type your message"></textarea>
         <div class="seg" id="mode-fmt"><button data-v="text" class="on">text</button><button data-v="hex">hex</button></div>
       </div></label>
     <label class="field" id="mode-iv-field"><span>Initial vector <i>IV</i> (fixed: zeros)</span>

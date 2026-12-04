@@ -67,7 +67,7 @@ App.pages.modes = (() => {
       tabs.append(b);
     });
     $("#mode-run").addEventListener("click", run);
-    ["#mode-data", "#mode-key", "#mode-ctr"].forEach((s) => $(s).addEventListener("keydown", (e) => { if (e.key === "Enter") run(); }));
+    ["#mode-data", "#mode-key", "#mode-ctr"].forEach((s) => $(s).addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); run(); } }));
     setMode(mode);
   }
 

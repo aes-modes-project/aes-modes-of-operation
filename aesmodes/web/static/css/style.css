@@ -162,18 +162,20 @@ main { max-width: 1240px; margin: 0 auto; padding: 26px 28px 40px; }
 .field input:focus { outline: 2px solid var(--focus); border-color: var(--accent); }
 .field input[readonly] { background: var(--soft2); color: var(--muted); }
 .input-with-toggle { display: flex; gap: 6px; }
-/* How AES works: the block is typed in a paragraph-sized box on its own row */
-.field.aes-block-field { flex: 1 1 100%; }
-.aes-block-field .input-with-toggle { align-items: flex-start; gap: 10px; }
-.aes-block-field textarea {
+/* How AES works and Modes of operation: the message is typed in a paragraph-sized box on its own row */
+.field.para-field { flex: 1 1 100%; }
+.para-field .input-with-toggle { align-items: flex-start; gap: 10px; }
+.para-field textarea {
   flex: 1 1 auto; min-width: 0; min-height: 96px; resize: vertical;
   font-size: 19px; line-height: 1.5; padding: 12px 14px; font-family: var(--serif);
   border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--sheet); color: var(--ink);
   overflow-wrap: anywhere;
 }
-.aes-block-field textarea:focus { outline: 2px solid var(--focus); border-color: var(--accent); }
-.aes-block-field .input-with-toggle .seg { flex: none; }
-#page-aes .controls .field-buttons { flex: 1 1 100%; justify-content: flex-end; }
+.para-field textarea:focus { outline: 2px solid var(--focus); border-color: var(--accent); }
+.para-field .input-with-toggle .seg { flex: none; }
+#page-aes .controls .field-buttons, #page-modes .controls .field-buttons { flex: 1 1 100%; justify-content: flex-end; }
+.para-field textarea.mono { font-family: var(--mono); font-size: 17px; }
+#mode-iv-field, #mode-ctr-field { flex: 1 1 360px; }
 .field-buttons { display: flex; gap: 8px; }
 .btn { font-family: var(--serif); font-size: 15.5px; padding: 8px 16px; border-radius: 6px; cursor: pointer;
   border: 1px solid var(--rule-strong); background: var(--sheet); color: var(--ink); transition: .12s; }
